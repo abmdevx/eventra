@@ -19,6 +19,30 @@ user pages, and admin management screens.
   components
 - Responsive dark red and black design
 
+## Branding
+
+The Eventra mark is a bold white **E** on a red gradient rounded square with
+ticket notches on both sides; the dot beside the middle bar represents a
+reserved spot. Brand colours match the `brand-*` Tailwind scale in
+`src/index.css` and the wordmark uses the Sora display font.
+
+| Asset | Path | Used for |
+| --- | --- | --- |
+| Logo (SVG) | `public/eventra-logo.svg` | `<Logo />` component (navbar, login, register) |
+| Horizontal logo | `public/eventra-logo-horizontal.svg` | docs, social, README |
+| Favicons | `public/favicon.svg`, `favicon.ico`, `favicon-16/32/48.png` | browser tabs |
+| Apple touch icon | `public/apple-touch-icon.png` | iOS home screen |
+| PWA icons | `public/icon-192.png`, `icon-512.png`, `icon-maskable-512.png` | web app manifest |
+| Manifest | `public/site.webmanifest` | install name, theme colour |
+
+Use the reusable component anywhere a logo is needed:
+
+```jsx
+import { Logo } from "../components/shared";
+
+<Logo className="h-8 w-8" />
+```
+
 ## Stack
 
 - React 18

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><defs><linearGradient id="gic" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f87171"/><stop offset="0.55" stop-color="#dc2626"/><stop offset="1" stop-color="#991b1b"/></linearGradient>
+<mask id="mic"><rect width="200" height="200" fill="#fff"/><circle cx="0" cy="100" r="17" fill="#000"/><circle cx="200" cy="100" r="17" fill="#000"/></mask></defs>
+<rect width="200" height="200" rx="48" fill="url(#gic)" mask="url(#mic)"/>
+<g fill="#fff">
+<rect x="58" y="60" width="24" height="80"/>
+<rect x="58" y="52" width="86" height="22" rx="7"/>
+<rect x="58" y="89" width="62" height="22" rx="7"/>
+<rect x="58" y="126" width="86" height="22" rx="7"/>
+<circle cx="146" cy="100" r="11"/></g></svg>

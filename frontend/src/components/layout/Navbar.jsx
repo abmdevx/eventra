@@ -1,7 +1,7 @@
 import { NavLink, useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 import { useToast } from "../../context/ToastContext";
-import { Button, LogOutIcon, ShieldIcon, TicketIcon } from "../shared";
+import { Button, LogOutIcon, Logo, ShieldIcon, TicketIcon } from "../shared";
 import { useState } from "react";
 
 const linkClass = ({ isActive }) =>
@@ -29,13 +29,7 @@ export default function Navbar() {
     <header className="sticky top-0 z-40 border-b border-surface-border/80 bg-black/70 backdrop-blur-md">
       <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 sm:px-6">
         <NavLink to="/" className="flex items-center gap-2">
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-zinc-100 p-1 shadow-lg shadow-brand-950/50">
-            <img
-              src="/ticket-svgrepo-com.svg"
-              alt="Eventra ticket logo"
-              className="h-full w-full object-contain"
-            />
-          </span>
+          <Logo className="h-8 w-8" />
           <span className="font-display text-lg font-bold tracking-tight text-white">
             Eventra
           </span>

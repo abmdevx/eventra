@@ -10,4 +10,5 @@ export { default as Spinner } from "./Spinner";
 export { default as EmptyState } from "./EmptyState";
 export { default as Alert } from "./Alert";
 export { default as EventCard } from "./EventCard";
+export { default as Logo } from "./Logo";
 export * from "./Icons";
