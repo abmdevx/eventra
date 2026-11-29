@@ -1,21 +1,25 @@
 {
-  "name": "event-api",
+  "name": "eventra",
   "version": "1.0.0",
-  "description": "",
+  "description": "Eventra full-stack event management platform",
   "main": "index.js",
   "scripts": {
-    "dev": "concurrently \"npm run dev --prefix backend\" \"npm run dev --prefix frontend\""
+    "postinstall": "npm install --prefix backend && npm install --prefix frontend",
+    "dev": "concurrently -k -n BACKEND,FRONTEND -c red,green \"npm run dev --prefix backend\" \"npm run dev --prefix frontend\"",
+    "build": "npm run build --prefix frontend",
+    "lint": "npm run lint --prefix frontend"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/abmdevx/event-api.git"
+    "url": "git+https://github.com/abmdevx/eventra.git"
   },
   "keywords": [],
   "type": "commonjs",
   "bugs": {
-    "url": "https://github.com/abmdevx/event-api/issues"
+    "url": "https://github.com/abmdevx/eventra/issues"
   },
-  "homepage": "https://github.com/abmdevx/event-api#readme",
+  "homepage": "https://github.com/abmdevx/eventra#readme",
+  "private": true,
   "devDependencies": {
     "concurrently": "^9.2.1"
   }
