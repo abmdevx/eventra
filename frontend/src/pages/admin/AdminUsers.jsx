@@ -20,10 +20,12 @@ import {
 
 export default function AdminUsers() {
   const { user: currentUser, can } = useAuth();
-  const canRead = can("users", "read");
-  const canCreate = can("users", "create");
-  const canUpdate = can("users", "update");
-  const canDelete = can("users", "delete");
+  const canManage = can("users");
+  // Admins can only manage regular users (and edit themselves); the owner manages everyone.
+  const isManageable = (u) =>
+    currentUser?.role === "owner" ||
+    u.role === "user" ||
+    String(u._id) === String(currentUser?._id);
   const toast = useToast();
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -37,7 +39,7 @@ export default function AdminUsers() {
   const [formError, setFormError] = useState("");
 
   const load = async () => {
-    if (!canRead) {
+    if (!canManage) {
       setLoading(false);
       return;
     }
@@ -54,7 +56,7 @@ export default function AdminUsers() {
 
   useEffect(() => {
     load();
-  }, [canRead]);
+  }, [canManage]);
 
   const openCreate = () => {
     setEditingUser(null);
@@ -112,7 +114,7 @@ export default function AdminUsers() {
         <h1 className="font-display text-2xl font-bold text-zinc-100 sm:text-3xl">Users</h1>
         <div className="flex items-center justify-between gap-4">
           <p className="mt-1 text-sm text-zinc-500">Everyone registered on Eventra.</p>
-          {canCreate && (
+          {canManage && (
             <Button size="sm" onClick={openCreate}>
               <PlusIcon width={14} height={14} />
               Create user
@@ -127,20 +129,20 @@ export default function AdminUsers() {
         <EmptyState icon={<UsersIcon width={22} height={22} />} title="Something went wrong" description={error} />
       )}
 
-      {!loading && !error && !canRead && (
+      {!loading && !error && !canManage && (
         <EmptyState
           icon={<UsersIcon width={22} height={22} />}
           title="User list access is disabled"
           description="You can create users, but viewing the user list requires read permission."
-          action={canCreate ? <Button onClick={openCreate}>Create user</Button> : null}
+          action={canManage ? <Button onClick={openCreate}>Create user</Button> : null}
         />
       )}
 
-      {!loading && !error && canRead && users.length === 0 && (
+      {!loading && !error && canManage && users.length === 0 && (
         <EmptyState icon={<UsersIcon width={22} height={22} />} title="No users found" />
       )}
 
-      {!loading && !error && canRead && users.length > 0 && (
+      {!loading && !error && canManage && users.length > 0 && (
         <Card className="overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
@@ -170,24 +172,28 @@ export default function AdminUsers() {
                     </td>
                     <td className="px-5 py-3 text-zinc-500">{formatDate(u.createdAt)}</td>
                     <td className="px-5 py-3 text-right">
-                      {canUpdate && (
-                        <Button variant="secondary" size="sm" onClick={() => openEdit(u)} className="mr-2">
-                          <EditIcon width={13} height={13} />
-                          Edit
-                        </Button>
+                      {canManage && !isManageable(u) && (
+                        <span className="text-xs text-zinc-600">Protected</span>
                       )}
-                      {!canDelete && <span className="text-xs text-zinc-600">View only</span>}
-                      {canDelete && (String(u._id) === String(currentUser?._id) ? (
-                        <Button variant="danger" size="sm" disabled title="Admins cannot delete their own account">
-                          <TrashIcon width={13} height={13} />
-                          Delete
-                        </Button>
-                      ) : (
-                        <Button variant="danger" size="sm" onClick={() => setDeleteTarget(u)}>
-                          <TrashIcon width={13} height={13} />
-                          Delete
-                        </Button>
-                      ))}
+                      {canManage && isManageable(u) && (
+                        <>
+                          <Button variant="secondary" size="sm" onClick={() => openEdit(u)} className="mr-2">
+                            <EditIcon width={13} height={13} />
+                            Edit
+                          </Button>
+                          {String(u._id) === String(currentUser?._id) ? (
+                            <Button variant="danger" size="sm" disabled title="Admins cannot delete their own account">
+                              <TrashIcon width={13} height={13} />
+                              Delete
+                            </Button>
+                          ) : (
+                            <Button variant="danger" size="sm" onClick={() => setDeleteTarget(u)}>
+                              <TrashIcon width={13} height={13} />
+                              Delete
+                            </Button>
+                          )}
+                        </>
+                      )}
                     </td>
                   </tr>
                 ))}

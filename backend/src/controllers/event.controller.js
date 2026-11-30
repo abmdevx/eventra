@@ -139,6 +139,8 @@ export const deleteEvent = AsyncHandler(async (req, res) =>{
   ))
 })
 
+// Generates a description from a title only. Nothing is saved here:
+// the admin reviews the text and saves it with the normal create/update call.
 export const generateDescriptionFromTitle = AsyncHandler(async (req, res) => {
   const { title } = req.body;
 
@@ -147,7 +149,12 @@ export const generateDescriptionFromTitle = AsyncHandler(async (req, res) => {
     contents: `Write a professional and engaging event description for an event titled "${title}". The description must be between 20 and 30 words. Return only the description without quotation marks, headings, bullet points, or any extra text.`,
   });
 
-  return res.status(200).json(
-    new ApiResponse(200, { description: response.text?.trim() }, "Description generated successfully!")
-  );
+  const description = response.text?.trim();
+  if (!description) {
+    throw new ApiError(502, "Could not generate a description. Please try again.");
+  }
+
+  return res
+    .status(200)
+    .json(new ApiResponse(200, { description }, "Description generated successfully!"));
 });

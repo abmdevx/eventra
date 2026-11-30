@@ -12,9 +12,9 @@ const linkClass = ({ isActive }) =>
 
 export default function Navbar() {
   const { isAuthenticated, isAdmin, isOwner, user, logout, can } = useAuth();
-  const canManageEvents = isAdmin && ["read", "create", "update", "delete"].some((action) => can("events", action));
-  const canManageUsers = isAdmin && ["read", "create", "update", "delete"].some((action) => can("users", action));
-  const canViewUserActivity = isAdmin && can("registrations", "read");
+  const canManageEvents = isAdmin && can("events");
+  const canManageUsers = isAdmin && can("users");
+  const canViewUserActivity = isAdmin && can("registrations");
   const navigate = useNavigate();
   const toast = useToast();
   const [menuOpen, setMenuOpen] = useState(false);

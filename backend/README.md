@@ -73,13 +73,13 @@ http://localhost:8000/api/v1
 | Health | `GET /health` |
 | Public users | `POST /users/create-user`, `POST /users/login-user`, `POST /users/refresh-access-token` |
 | Protected users | `GET /users/logout-user`, `PATCH /users/update-user/:id`, `PATCH /users/change-password`, `DELETE /users/delete-user/:id` |
-| Managed users | `POST /users/create-managed-user` (requires `users.create`), `GET /users/get-all-users` (requires `users.read`) |
+| Managed users | `POST /users/create-managed-user`, `GET /users/get-all-users` (both require the `users` access area) |
 | Owner administration | `PATCH /users/owner/users/:id/access`, `GET /users/owner/activity` |
 | Protected events | `GET /events/get-all-events`, `GET /events/get-event-id/:id` |
-| Admin events | `POST /events/create-event`, `PUT /events/update-event/:id`, `DELETE /events/delete-event/:id` |
-| AI descriptions | `POST /events/generate-description/:id` |
+| Admin events | `POST /events/create-event`, `PUT /events/update-event/:id`, `DELETE /events/delete-event/:id` (require the `events` access area) |
+| AI descriptions | `POST /events/generate-description` (body: `{ "title" }`; returns text, saves nothing) |
 | Registrations | `POST /registrations/create-registration`, `GET /registrations/get-my-registrations` |
-| Admin user activity | `GET /registrations/get-all-registrations`, `PUT /registrations/update-registration/:id`, `DELETE /registrations/delete-registration/:id` (permission-controlled registration activity management) |
+| Admin user activity | `GET /registrations/get-all-registrations`, `PUT /registrations/update-registration/:id`, `DELETE /registrations/delete-registration/:id` (require the `registrations` access area; users can always update or delete their own) |
 
 Protected routes expect:
 
@@ -121,6 +121,20 @@ cancelled
 
 Cancelling a registration preserves its history instead of removing the
 record. The admin user activity endpoint exposes those registration records for
-review and allows status updates or deletion when the assigned permissions
-allow it. Owner admin activity is stored separately in the audit log and
+review and allows status updates or deletion when the owner has enabled the
+`registrations` area for that admin. Owner admin activity is stored separately in the audit log and
 records admin event creation, updates, and deletions.
+
+## Roles and access
+
+There are three roles: `user`, `admin` and `owner`.
+
+The owner enables up to three **access areas** for each admin: `events`,
+`users` and `registrations`. An enabled area gives the admin full access to it
+(read, create, update and delete). Areas are stored as three booleans in
+`user.permissions` and checked by `requirePermission("<area>")`; the owner
+always passes.
+
+Admins can only edit or delete **regular users**. They can never change or
+remove the owner or other admins; only the owner manages admin accounts and
+their access (`PATCH /users/owner/users/:id/access`).

@@ -25,25 +25,12 @@ const userSchema = new Schema(
       default: "user"
     },
 
+    // Admin access areas. An admin with an area enabled has full access
+    // (read, create, update, delete) to it. Only the owner can change these.
     permissions: {
-      events: {
-        read: { type: Boolean, default: false },
-        create: { type: Boolean, default: false },
-        update: { type: Boolean, default: false },
-        delete: { type: Boolean, default: false }
-      },
-      users: {
-        read: { type: Boolean, default: false },
-        create: { type: Boolean, default: false },
-        update: { type: Boolean, default: false },
-        delete: { type: Boolean, default: false }
-      },
-      registrations: {
-        read: { type: Boolean, default: false },
-        create: { type: Boolean, default: false },
-        update: { type: Boolean, default: false },
-        delete: { type: Boolean, default: false }
-      }
+      events: { type: Boolean, default: false },
+      users: { type: Boolean, default: false },
+      registrations: { type: Boolean, default: false }
     },
 
     password:{

@@ -159,7 +159,7 @@ export const updateRegistration = AsyncHandler(async (req, res) => {
   if (!isAdmin && !isOwner) {
     throw new ApiError(403, "Access denied.");
   }
-  if (isAdmin && req.user.role !== "owner" && req.user.permissions?.registrations?.update !== true) {
+  if (isAdmin && !isOwner && req.user.role !== "owner" && req.user.permissions?.registrations !== true) {
     throw new ApiError(403, "You do not have permission to update registrations.");
   }
 
@@ -207,7 +207,7 @@ export const deleteRegistration = AsyncHandler(async (req, res) => {
     if (!isAdmin && !isOwner) {
       throw new ApiError(403, "Access denied.");
     }
-    if (isAdmin && req.user.role !== "owner" && req.user.permissions?.registrations?.delete !== true) {
+    if (isAdmin && !isOwner && req.user.role !== "owner" && req.user.permissions?.registrations !== true) {
       throw new ApiError(403, "You do not have permission to delete registrations.");
     }
 

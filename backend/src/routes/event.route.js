@@ -4,7 +4,7 @@ import { verifyJWT } from "../middleware/auth.middleware.js";
 import { validate } from "../middleware/validate.middleware.js";
 
 // validations
-import { createEventSchema, updateEventSchema, generateDescriptionSchema} from "../validations/event.validation.js";
+import { createEventSchema, updateEventSchema, generateDescriptionSchema } from "../validations/event.validation.js";
 
 import {
   getAllEvents,
@@ -24,12 +24,9 @@ router.route("/get-all-events").get(getAllEvents);
 router.route("/get-event-id/:id").get(getEventById);
 
 router.use(verifyAdmin);
-router.route("/create-event").post(requirePermission("events", "create"), validate(createEventSchema), createEvent);
-router.route("/update-event/:id").put(requirePermission("events", "update"), validate(updateEventSchema), updateEvent);
-router.route("/delete-event/:id").delete(requirePermission("events", "delete"), deleteEvent);
-router.route("/generate-description").post(
-  validate(generateDescriptionSchema),
-  generateDescriptionFromTitle
-);
+router.route("/create-event").post(requirePermission("events"), validate(createEventSchema), createEvent);
+router.route("/update-event/:id").put(requirePermission("events"), validate(updateEventSchema), updateEvent);
+router.route("/delete-event/:id").delete(requirePermission("events"), deleteEvent);
+router.route("/generate-description").post(requirePermission("events"), validate(generateDescriptionSchema), generateDescriptionFromTitle);
 
 export default router;

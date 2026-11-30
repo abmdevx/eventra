@@ -729,26 +729,34 @@ paths:
         '404':
           $ref: '#/components/responses/NotFound'
     
-  /events/generate-description/{id}:
+  /events/generate-description:
     post:
       tags: [Events – Admin]
-      summary: Generate an AI-powered event description (Admin only)
+      summary: Generate an AI-powered event description from a title (Admin only)
       operationId: generateEventDescription
       description: |
         Uses Gemini AI to generate a professional 20–30 word description
-        for the event based on its title, then updates and saves the event.
+        from the given title. Nothing is saved: the admin reviews the text
+        and saves it with the normal create or update event request.
+        Requires the **events** access area (the owner always has it).
       security:
         - bearerAuth: []
-      parameters:
-        - name: id
-          in: path
-          required: true
-          schema:
-            type: string
-          example: 664abc123def456789012346
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [title]
+              properties:
+                title:
+                  type: string
+                  minLength: 5
+                  maxLength: 120
+                  example: MERN Stack Workshop
       responses:
         '200':
-          description: Event description generated and updated successfully
+          description: Description generated successfully
           content:
             application/json:
               schema:
@@ -757,23 +765,21 @@ paths:
                   - type: object
                     properties:
                       data:
-                        $ref: '#/components/schemas/EventResponse'
+                        type: object
+                        properties:
+                          description:
+                            type: string
               example:
                 success: true
-                message: Event description with Ai generated successfully!
+                message: Description generated successfully!
                 data:
-                  _id: 664abc123def456789012346
-                  title: MERN Stack Workshop
                   description: Join our hands-on MERN Stack Workshop to build full-stack apps using MongoDB, Express, React, and Node.js with expert guidance.
-                  date: "2025-12-01T10:00:00.000Z"
-                  location: Faisalabad Tech Hub
-                  capacity: 100
+        '400':
+          description: Title is missing or shorter than 5 characters
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
           $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/NotFound'
 
   # ── Registrations ───────────────────────────────────────────────────────────
   /registrations/create-registration:

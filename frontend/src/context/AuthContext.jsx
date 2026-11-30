@@ -69,8 +69,9 @@ export function AuthProvider({ children }) {
     clear();
   };
 
-  const can = (resource, action) =>
-    user?.role === "owner" || user?.permissions?.[resource]?.[action] === true;
+  // Owners can do everything. Admins can manage an area only if the owner enabled it.
+  const can = (resource) =>
+    user?.role === "owner" || user?.permissions?.[resource] === true;
 
   const value = useMemo(
     () => ({

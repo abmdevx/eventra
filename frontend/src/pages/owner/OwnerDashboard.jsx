@@ -3,17 +3,15 @@ import { usersApi } from "../../lib/endpoints";
 import { useToast } from "../../context/ToastContext";
 import { Badge, Button, Card, EmptyState, Spinner, UsersIcon } from "../../components/shared";
 
-const resources = ["events", "users", "registrations"];
-const actions = ["read", "create", "update", "delete"];
+// Each area gives an admin full access (read, create, update, delete) to it.
+const areas = [
+  { key: "events", label: "Events", hint: "Create, edit and delete events" },
+  { key: "users", label: "Users", hint: "Create, edit and delete regular users" },
+  { key: "registrations", label: "Registrations", hint: "View, update and delete registrations" },
+];
 
 function permissionsFor(user) {
-  return resources.reduce((result, resource) => {
-    result[resource] = actions.reduce((values, action) => {
-      values[action] = user.permissions?.[resource]?.[action] === true;
-      return values;
-    }, {});
-    return result;
-  }, {});
+  return Object.fromEntries(areas.map(({ key }) => [key, user.permissions?.[key] === true]));
 }
 
 export default function OwnerDashboard() {
@@ -45,16 +43,10 @@ export default function OwnerDashboard() {
     setDrafts((current) => ({ ...current, [userId]: { ...current[userId], ...update } }));
   };
 
-  const togglePermission = (userId, resource, action) => {
+  const togglePermission = (userId, area) => {
     const current = drafts[userId];
     updateDraft(userId, {
-      permissions: {
-        ...current.permissions,
-        [resource]: {
-          ...current.permissions[resource],
-          [action]: !current.permissions[resource][action],
-        },
-      },
+      permissions: { ...current.permissions, [area]: !current.permissions[area] },
     });
   };
 
@@ -76,7 +68,7 @@ export default function OwnerDashboard() {
     <div className="animate-fade-in">
       <div className="mb-8">
         <h1 className="font-display text-2xl font-bold text-zinc-100 sm:text-3xl">Owner dashboard</h1>
-        <p className="mt-1 text-sm text-zinc-500">Choose administrators and grant each one only the access they need.</p>
+        <p className="mt-1 text-sm text-zinc-500">Choose administrators and pick which areas each one can manage.</p>
       </div>
       {loading && <Spinner full />}
       {!loading && error && <EmptyState icon={<UsersIcon width={22} height={22} />} title="Something went wrong" description={error} />}
@@ -113,22 +105,22 @@ export default function OwnerDashboard() {
                 </div>
                 {!locked && draft.role === "admin" && (
                   <div className="mt-5 grid gap-3 border-t border-surface-border pt-4 md:grid-cols-3">
-                    {resources.map((resource) => (
-                      <div key={resource}>
-                        <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-zinc-500">{resource}</p>
-                        <div className="flex flex-wrap gap-3">
-                          {actions.map((action) => (
-                            <label key={action} className="flex items-center gap-1.5 text-sm text-zinc-300">
-                              <input
-                                type="checkbox"
-                                checked={draft.permissions[resource][action]}
-                                onChange={() => togglePermission(user._id, resource, action)}
-                              />
-                              {action}
-                            </label>
-                          ))}
-                        </div>
-                      </div>
+                    {areas.map(({ key, label, hint }) => (
+                      <label
+                        key={key}
+                        className="flex cursor-pointer items-start gap-2.5 rounded-lg border border-surface-border bg-surface-2 p-3"
+                      >
+                        <input
+                          type="checkbox"
+                          className="mt-0.5"
+                          checked={draft.permissions[key]}
+                          onChange={() => togglePermission(user._id, key)}
+                        />
+                        <span>
+                          <span className="block text-sm font-medium text-zinc-200">{label}</span>
+                          <span className="block text-xs text-zinc-500">{hint}</span>
+                        </span>
+                      </label>
                     ))}
                   </div>
                 )}

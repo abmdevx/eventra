@@ -41,10 +41,10 @@ router.route("/change-password").patch(validate(changePasswordSchema), changePas
 router.route("/delete-user/:id").delete(deleteUser);
 
 // Admin and owner routes
-router.route("/get-all-users").get(verifyAdmin, requirePermission("users", "read"), getAllUsers);
+router.route("/get-all-users").get(verifyAdmin, requirePermission("users"), getAllUsers);
 router.route("/create-managed-user").post(
   verifyAdmin,
-  requirePermission("users", "create"),
+  requirePermission("users"),
   validate(createUserSchema.omit({ role: true })),
   createUserByAdmin
 );

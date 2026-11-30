@@ -21,9 +21,7 @@ import { NavLink } from "react-router-dom";
 
 export default function AdminEvents() {
   const { can } = useAuth();
-  const canCreate = can("events", "create");
-  const canUpdate = can("events", "update");
-  const canDelete = can("events", "delete");
+  const canManage = can("events");
   const toast = useToast();
   const [events, setEvents] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -90,7 +88,7 @@ export default function AdminEvents() {
           </h1>
           <p className="mt-1 text-sm text-zinc-500">Create, edit, and remove events.</p>
         </div>
-        {canCreate && (
+        {canManage && (
           <Button onClick={openCreate}>
             <PlusIcon width={16} height={16} />
             New event
@@ -108,8 +106,8 @@ export default function AdminEvents() {
         <EmptyState
           icon={<CalendarIcon width={22} height={22} />}
           title="No events yet"
-          description={canCreate ? "Create your first event to get started." : "No events are available yet."}
-          action={canCreate ? <Button onClick={openCreate}>New event</Button> : null}
+          description={canManage ? "Create your first event to get started." : "No events are available yet."}
+          action={canManage ? <Button onClick={openCreate}>New event</Button> : null}
         />
       )}
 
@@ -134,18 +132,18 @@ export default function AdminEvents() {
                   </div>
                 </div>
                 <div className="flex shrink-0 items-center gap-2">
-                  {can("events", "read") && (
+                  {canManage && (
                     <Button as={NavLink} to={`/events/${event._id}`} variant="secondary" size="sm">
                       View event
                     </Button>
                   )}
-                  {canUpdate && (
+                  {canManage && (
                     <Button variant="secondary" size="sm" onClick={() => openEdit(event)}>
                       <EditIcon width={14} height={14} />
                       Edit
                     </Button>
                   )}
-                  {canDelete && (
+                  {canManage && (
                     <Button variant="danger" size="sm" onClick={() => setDeleteTarget(event)}>
                       <TrashIcon width={14} height={14} />
                       Delete

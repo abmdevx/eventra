@@ -194,9 +194,20 @@ export const updateUser = AsyncHandler(async (req, res) => {
 
   const isSelf = req.user._id.toString() === req.params.id;
   const canManageUsers = req.user.role === "owner" ||
-    (req.user.role === "admin" && req.user.permissions?.users?.update === true);
+    (req.user.role === "admin" && req.user.permissions?.users === true);
   if (!isSelf && !canManageUsers) {
     throw new ApiError(403, "You do not have permission to update this user.");
+  }
+
+  // Admins may only edit regular users, never the owner or other admins.
+  if (!isSelf && req.user.role === "admin") {
+    const target = await User.findById(req.params.id);
+    if (!target) {
+      throw new ApiError(404, "User not found.");
+    }
+    if (target.role !== "user") {
+      throw new ApiError(403, "Admins can only edit regular users.");
+    }
   }
 
   // check here if email, name already exists
@@ -336,8 +347,12 @@ export const deleteUser = AsyncHandler(async (req, res) => {
   if (!isAdmin && !isOwner) {
     throw new ApiError(403, "Access denied.");
   }
-  if (req.user.role === "admin" && req.user.permissions?.users?.delete !== true) {
+  if (req.user.role === "admin" && req.user.permissions?.users !== true) {
     throw new ApiError(403, "You do not have permission to delete users.");
+  }
+  // Admins may only delete regular users, never the owner or other admins.
+  if (req.user.role === "admin" && user.role !== "user") {
+    throw new ApiError(403, "Admins can only delete regular users.");
   }
 
   await User.findByIdAndDelete(req.params.id);
@@ -365,17 +380,11 @@ export const updateAdminAccess = AsyncHandler(async (req, res) => {
 
   user.role = role;
   if (role === "admin") {
-    const resources = ["events", "users", "registrations"];
-    const actions = ["read", "create", "update", "delete"];
-    user.permissions = Object.fromEntries(
-      resources.map((resource) => [
-        resource,
-        Object.fromEntries(actions.map((action) => [
-          action,
-          permissions?.[resource]?.[action] === true,
-        ])),
-      ])
-    );
+    user.permissions = {
+      events: permissions?.events === true,
+      users: permissions?.users === true,
+      registrations: permissions?.registrations === true,
+    };
   } else {
     user.set("permissions", undefined);
   }

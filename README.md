@@ -4,7 +4,7 @@
 
 # Eventra
 
-**A full-stack event registration platform: discover events, reserve your spot, and manage everything with admin controls, owner-defined permissions and a live audit trail.**
+**A full-stack event registration platform: discover events, reserve your spot, and manage everything with admin controls, owner-assigned access areas and a live audit trail.**
 
 ![React](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=white)
 ![Vite](https://img.shields.io/badge/Vite-8-646CFF?logo=vite&logoColor=white)
@@ -41,8 +41,7 @@
 ## Overview
 
 Eventra lets people browse upcoming events, register in one click and keep track of their registrations. Behind the
-scenes, administrators create and manage events, users and registrations, but only with the permissions the **owner**
-has granted them. The owner has a dedicated dashboard for assigning admins and fine-tuning their access, plus an
+scenes, administrators manage events, users and registrations, but only the areas the **owner** has switched on for them. The owner has a dedicated dashboard for assigning admins and fine-tuning their access, plus an
 activity feed that records what admins do.
 
 The repository contains two applications:
@@ -79,8 +78,8 @@ and can be cancelled at any time.
 
 ### Admin tools
 
-Create, edit and delete events (with AI-written descriptions), manage users and follow every registration. Each
-control appears only when the owner has granted that permission.
+Create, edit and delete events (with AI-written descriptions: lock the title, then generate), manage users and follow
+every registration. Each area appears only when the owner has enabled it for that admin.
 
 <table>
   <tr>
@@ -95,8 +94,8 @@ control appears only when the owner has granted that permission.
 
 ### Owner dashboard
 
-Promote users to admin and choose, for each admin, exactly which actions they can take on events, users and
-registrations.
+Promote users to admin and choose which areas each admin manages: events, users and registrations. An enabled area
+gives full access to it.
 
 <p align="center">
   <img src="frontend/public/screenshots/10-owner-dashboard.png" alt="Owner dashboard with per-admin permissions" width="85%" />
@@ -108,10 +107,10 @@ registrations.
   capacity checks enforced by the API.
 - **Search and filters:** find events by title and switch between all, upcoming and past events.
 - **Three roles:** users, admins and a single owner, each with their own protected routes.
-- **Granular admin permissions:** the owner grants read, create, update and delete rights separately for events, users
-  and registrations.
+- **Simple admin access:** the owner switches on `events`, `users` and/or `registrations` for each admin. An enabled area
+  gives full access to it.
 - **Audit trail:** the owner sees an activity feed of admin changes, with an append-only record behind it.
-- **AI event descriptions:** generate a polished description for an event with Google Gemini.
+- **AI event descriptions:** lock the event title, then generate a description from it with Google Gemini before saving.
 - **Secure sessions:** JWT access and refresh tokens, with one shared refresh when several requests expire together.
 - **Interactive API docs:** OpenAPI 3.0.3 specification served through Swagger UI.
 - **Polished interface:** responsive dark red and black design, toast notifications, loading and empty states and
@@ -122,11 +121,13 @@ registrations.
 | Role      | What they can do                                                                                          |
 | --------- | --------------------------------------------------------------------------------------------------------- |
 | **User**  | Browse events, register, cancel their own registrations, edit their profile and change their password    |
-| **Admin** | Everything a user can do, plus manage events, users and registrations **within the permissions granted**  |
-| **Owner** | Everything above, plus promote or demote admins, set per-resource CRUD permissions and review audit data |
+| **Admin** | Everything a user can do, plus full access to the areas the owner enabled (events, users, registrations)   |
+| **Owner** | Everything above, plus promote or demote admins, choose their areas and review audit data                 |
 
 The first registered account becomes the owner. Setting `OWNER_EMAIL` also promotes that account to owner when it logs
-in. The frontend hides controls an admin cannot use, and the backend enforces the same permissions on every request.
+in. The frontend hides areas an admin cannot use, and the backend enforces the same rules on every request.
+
+Admins can only edit or delete **regular users**; they can never change or remove the owner or other admins.
 
 ## Tech stack
 
@@ -268,10 +269,10 @@ eventra/
 | Manage events             | `/admin/events`         | Admin  | Create, edit and delete events, generate AI descriptions   |
 | Users                     | `/admin/users`          | Admin  | Create, edit and delete users                              |
 | User activity             | `/admin/registrations`  | Admin  | Search registrations, change status, delete                |
-| Owner dashboard           | `/owner`                | Owner  | Assign admins and set per-resource permissions             |
+| Owner dashboard           | `/owner`                | Owner  | Assign admins and choose their access areas                |
 | Admin activity            | `/owner/activity`       | Owner  | Review admin activity and audit records                    |
 
-Admin screens and their buttons depend on the permissions the owner has granted. Unknown URLs redirect to a 404 page.
+Admin screens depend on the areas the owner has enabled. Unknown URLs redirect to a 404 page.
 
 ## How it works
 
@@ -279,11 +280,12 @@ Admin screens and their buttons depend on the permissions the owner has granted.
   token. When a request returns 401, the client refreshes the token once and retries, and parallel failing requests
   share a single refresh.
 - **Authorization:** `ProtectedRoute`, `AdminRoute` and `OwnerRoute` guard the pages in the browser, while the API
-  middleware enforces role and permission checks on the server.
+  middleware enforces role and access-area checks on the server.
 - **Validation:** request bodies are checked with Zod schemas on the backend, and the API returns consistent error
   responses the frontend shows as messages.
 - **Auditing:** admin event changes are written to an audit log that the owner can review.
-- **AI descriptions:** the event form calls the API, which asks Google Gemini to draft a description for the event.
+- **AI descriptions:** the event form locks the title first. It then calls `POST /events/generate-description` with the
+  title, and Gemini returns a draft. Nothing is saved until the admin saves the event.
 
 ## Documentation
 

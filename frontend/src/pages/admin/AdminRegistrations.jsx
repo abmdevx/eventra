@@ -19,9 +19,7 @@ const statusTone = { confirmed: "success", pending: "warning", cancelled: "neutr
 
 export default function AdminRegistrations() {
   const { can } = useAuth();
-  const canRead = can("registrations", "read");
-  const canUpdate = can("registrations", "update");
-  const canDelete = can("registrations", "delete");
+  const canManage = can("registrations");
   const [registrations, setRegistrations] = useState([]);
   const [query, setQuery] = useState("");
   const [loading, setLoading] = useState(true);
@@ -34,7 +32,7 @@ export default function AdminRegistrations() {
     let mounted = true;
 
     (async () => {
-      if (!canRead) {
+      if (!canManage) {
         setLoading(false);
         return;
       }
@@ -51,7 +49,7 @@ export default function AdminRegistrations() {
     return () => {
       mounted = false;
     };
-  }, [canRead]);
+  }, [canManage]);
 
   const handleDelete = async () => {
     if (!deleteTarget) return;
@@ -142,7 +140,7 @@ export default function AdminRegistrations() {
         />
       )}
 
-      {!loading && !error && !canRead && (
+      {!loading && !error && !canManage && (
         <EmptyState
           icon={<TicketIcon width={22} height={22} />}
           title="Registration list access is disabled"
@@ -150,7 +148,7 @@ export default function AdminRegistrations() {
         />
       )}
 
-      {!loading && !error && canRead && activities.length === 0 && (
+      {!loading && !error && canManage && activities.length === 0 && (
         <EmptyState
           icon={<TicketIcon width={22} height={22} />}
           title={query ? "No matching activity" : "No activity yet"}
@@ -162,7 +160,7 @@ export default function AdminRegistrations() {
         />
       )}
 
-      {!loading && !error && canRead && activities.length > 0 && (
+      {!loading && !error && canManage && activities.length > 0 && (
         <Card className="overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
@@ -172,7 +170,7 @@ export default function AdminRegistrations() {
                   <th className="px-5 py-3 font-medium">Event</th>
                   <th className="px-5 py-3 font-medium">Activity time</th>
                   <th className="px-5 py-3 font-medium">Status</th>
-                  {(canUpdate || canDelete) && <th className="px-5 py-3 font-medium text-right">Actions</th>}
+                  {canManage && <th className="px-5 py-3 font-medium text-right">Actions</th>}
                 </tr>
               </thead>
               <tbody className="divide-y divide-surface-border">
@@ -193,7 +191,7 @@ export default function AdminRegistrations() {
                       {formatDateTime(registration.updatedAt || registration.createdAt)}
                     </td>
                     <td className="px-5 py-3">
-                      {canUpdate ? (
+                      {canManage ? (
                         <select
                           value={registration.status}
                           disabled={updating === registration._id}
@@ -210,9 +208,9 @@ export default function AdminRegistrations() {
                         </Badge>
                       )}
                     </td>
-                    {(canUpdate || canDelete) && (
+                    {canManage && (
                       <td className="px-5 py-3 text-right">
-                        {canDelete && (
+                        {canManage && (
                           <Button variant="danger" size="sm" onClick={() => setDeleteTarget(registration)}>
                             <TrashIcon width={13} height={13} />
                             Delete

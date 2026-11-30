@@ -17,13 +17,14 @@ export const verifyOwner = (req, res, next) => {
     next();
 };
 
-export const requirePermission = (resource, action) => (req, res, next) => {
+// Owners always pass. Admins pass only when the owner enabled this area for them.
+export const requirePermission = (resource) => (req, res, next) => {
     if (req.user.role === "owner") {
         return next();
     }
 
-    if (req.user.role !== "admin" || req.user.permissions?.[resource]?.[action] !== true) {
-        throw new ApiError(403, `You do not have permission to ${action} ${resource}.`);
+    if (req.user.role !== "admin" || req.user.permissions?.[resource] !== true) {
+        throw new ApiError(403, `You do not have access to manage ${resource}.`);
     }
 
     next();

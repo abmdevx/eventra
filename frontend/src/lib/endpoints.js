@@ -24,7 +24,8 @@ export const eventsApi = {
   create: (data) => api.post("/events/create-event", data),
   update: (id, data) => api.put(`/events/update-event/${id}`, data),
   remove: (id) => api.delete(`/events/delete-event/${id}`),
-  generateDescriptionFromTitle: (title) => api.post(`/events/generate-description` , { title }),
+  generateDescriptionFromTitle: (title) =>
+    api.post("/events/generate-description", { title }),
 };
 
 // ---- Registrations ----

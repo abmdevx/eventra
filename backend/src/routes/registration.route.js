@@ -26,6 +26,6 @@ router.route("/delete-registration/:id").delete(deleteRegistration);
 router.route("/get-registration-id/:id").get(getRegistrationById);
 router.route("/get-my-registrations").get(getMyRegistrations);
 
-router.route("/get-all-registrations").get(verifyAdmin, requirePermission("registrations", "read"), getAllRegistrations);
+router.route("/get-all-registrations").get(verifyAdmin, requirePermission("registrations"), getAllRegistrations);
 
 export default router;

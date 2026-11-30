@@ -3,11 +3,11 @@
 > Part of the Eventra project. See the [main README](../README.md) for the full preview and project overview.
 
 <p align="center">
-  <img src="public/screenshots/00-cover-2400x1350.png" alt="Eventra preview" width="100%" />
+  <img src="screenshots/00-cover-2400x1350.png" alt="Eventra preview" width="100%" />
 </p>
 
 The web app for Eventra: a responsive single-page application where people discover events and register, and where
-admins and the owner manage events, users, registrations and permissions. It is built with React 18, Vite, React
+admins and the owner manage events, users and registrations. It is built with React 18, Vite, React
 Router, Tailwind CSS v4 and Axios, with a dark red and black design.
 
 ## Highlights
@@ -15,10 +15,10 @@ Router, Tailwind CSS v4 and Axios, with a dark red and black design.
 - **Complete registration flow:** browse and search events, view details, register, review history and cancel
 - **Role-based interface:** separate user, admin and owner areas, with route guards in the browser and the same rules
   enforced by the API
-- **Granular admin permissions:** event, user and registration controls appear independently, based on what the owner
-  has granted
-- **Owner tools:** assign admins, set per-resource read, create, update and delete rights, and review admin activity
-- **AI event descriptions:** generate a description from the event form with Google Gemini (through the API)
+- **Simple admin access:** the events, users and registrations areas appear independently, based on what the owner
+  has enabled for that admin
+- **Owner tools:** assign admins, switch their access areas on or off, and review admin activity
+- **AI event descriptions:** lock the title in the event form, then generate a description with Google Gemini (through the API)
 - **Smooth sessions:** the access token is refreshed automatically on a 401, and parallel requests share one refresh
 - **Polished feedback:** toast notifications, loading and empty states, confirmation dialogs and reusable form
   components
@@ -97,7 +97,7 @@ src/
 | Manage events            | `/admin/events`        | Admin  | Create, edit, delete events and generate AI descriptions |
 | Users                    | `/admin/users`         | Admin  | Create, edit and delete users                            |
 | User activity            | `/admin/registrations` | Admin  | Search registrations, change status, delete              |
-| Owner dashboard          | `/owner`               | Owner  | Assign admins and set per-resource permissions           |
+| Owner dashboard          | `/owner`               | Owner  | Assign admins and choose their access areas              |
 | Admin activity           | `/owner/activity`      | Owner  | Review admin activity                                    |
 
 Unknown URLs redirect to `/404`.
@@ -105,13 +105,13 @@ Unknown URLs redirect to `/404`.
 ## Roles and permissions
 
 Admins use the same participant features as users: they can browse events, register, cancel their own registrations
-and see their own history. Admin screens then appear according to the owner's settings:
+and see their own history. Admin screens then appear according to the areas the owner enabled. An enabled area gives full access to it:
 
-- **Events:** read, create, update and delete controls appear independently.
-- **Users:** admins can create and update users, in addition to read and delete access.
-- **User activity:** admins can view registrations, update their status and delete them.
+- **Events:** create, edit and delete events, and generate descriptions.
+- **Users:** create, edit and delete regular users. Admins cannot change or delete the owner or other admins.
+- **User activity:** view registrations, update their status and delete them.
 
-The backend enforces every permission independently, even when a control is hidden in the interface.
+The backend enforces every rule independently, even when a control is hidden in the interface.
 
 ## API integration
 
