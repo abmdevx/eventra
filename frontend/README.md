@@ -1,41 +1,142 @@
-# Eventra Frontend
+# Eventra frontend
 
-The frontend is a React single-page application for the Eventra event
-registration system. It provides the public event experience, authenticated
-user pages, and admin management screens.
+> Part of the Eventra project. See the [main README](../README.md) for the full preview and project overview.
 
-## Features
+<p align="center">
+  <img src="screenshots/00-cover-2400x1350.png" alt="Eventra preview" width="100%" />
+</p>
 
-- Browse events and view event details
-- Register for events and review registration history
-- View separate active registrations and personal activity tabs
-- Login, registration, profile editing, and password changes
-- Protected user routes and admin-only routes
-- Owner dashboard for assigning admins and configuring per-resource CRUD permissions
-- Permission-aware event, user, and registration management
-- Searchable admin activity feed with permission-controlled status and delete actions
-- Automatic access-token refresh using the refresh token
-- Toast notifications, loading states, confirmations, and reusable form
+The web app for Eventra: a responsive single-page application where people discover events and register, and where
+admins and the owner manage events, users, registrations and permissions. It is built with React 18, Vite, React
+Router, Tailwind CSS v4 and Axios, with a dark red and black design.
+
+## Highlights
+
+- **Complete registration flow:** browse and search events, view details, register, review history and cancel
+- **Role-based interface:** separate user, admin and owner areas, with route guards in the browser and the same rules
+  enforced by the API
+- **Granular admin permissions:** event, user and registration controls appear independently, based on what the owner
+  has granted
+- **Owner tools:** assign admins, set per-resource read, create, update and delete rights, and review admin activity
+- **AI event descriptions:** generate a description from the event form with Google Gemini (through the API)
+- **Smooth sessions:** the access token is refreshed automatically on a 401, and parallel requests share one refresh
+- **Polished feedback:** toast notifications, loading and empty states, confirmation dialogs and reusable form
   components
-- Responsive dark red and black design
+- **Responsive:** works from phone to desktop
+
+## Requirements
+
+Node.js 20+ and the Eventra backend running (default `http://localhost:8000`). See the
+[backend README](../backend/README.md) for database and API setup.
+
+## Getting started
+
+From the repository root:
+
+```bash
+npm install --prefix frontend
+cp frontend/.env.example frontend/.env      # optional
+npm run dev --prefix frontend               # http://localhost:5173
+```
+
+Or, from inside `frontend/`:
+
+```bash
+npm install
+npm run dev
+```
+
+The backend must allow the frontend origin with `FRONT_END_ORIGIN=http://localhost:5173`.
+
+## Environment variables
+
+| Variable       | Default                        | Purpose                                 |
+| -------------- | ------------------------------ | --------------------------------------- |
+| `VITE_API_URL` | `http://localhost:8000/api/v1` | Base URL of the API (no trailing slash) |
+
+## Commands
+
+Run these from the `frontend/` folder.
+
+| Command           | What it does                      |
+| ----------------- | --------------------------------- |
+| `npm run dev`     | Start the dev server              |
+| `npm run build`   | Build for production into `dist/` |
+| `npm run preview` | Serve the production build locally |
+
+## Project structure
+
+```text
+src/
+├── components/
+│   ├── layout/      # AppLayout, Navbar and route guards (Protected, Admin, Owner)
+│   └── shared/      # Button, Input, Select, Modal, Badge, EventCard, dialogs and states
+├── context/         # AuthContext (current user) and ToastContext (notifications)
+├── lib/             # api.js (Axios client), endpoints.js (grouped API calls), format.js
+├── pages/
+│   ├── auth/        # Login and Register
+│   ├── user/        # Events, EventDetail, MyRegistrations, Profile
+│   ├── admin/       # AdminEvents, EventForm, AdminUsers, AdminRegistrations
+│   ├── owner/       # OwnerDashboard and OwnerActivity
+│   └── ...          # Home and NotFound
+├── App.jsx          # Routes
+├── index.css        # Tailwind import and theme
+└── main.jsx         # Entry point
+```
+
+## Pages
+
+| Page                     | Route                  | Access | What it does                                             |
+| ------------------------ | ---------------------- | ------ | -------------------------------------------------------- |
+| Home                     | `/`                    | Public | Landing page                                             |
+| Sign in / Create account | `/login`, `/register`  | Public | Authentication                                           |
+| Events                   | `/events`              | User   | Search events and filter by all, upcoming or past        |
+| Event details            | `/events/:id`          | User   | Event information, register or cancel                    |
+| My registrations         | `/my-registrations`    | User   | Registrations and personal activity tabs                 |
+| Profile                  | `/profile`             | User   | Update details and change password                       |
+| Manage events            | `/admin/events`        | Admin  | Create, edit, delete events and generate AI descriptions |
+| Users                    | `/admin/users`         | Admin  | Create, edit and delete users                            |
+| User activity            | `/admin/registrations` | Admin  | Search registrations, change status, delete              |
+| Owner dashboard          | `/owner`               | Owner  | Assign admins and set per-resource permissions           |
+| Admin activity           | `/owner/activity`      | Owner  | Review admin activity                                    |
+
+Unknown URLs redirect to `/404`.
+
+## Roles and permissions
+
+Admins use the same participant features as users: they can browse events, register, cancel their own registrations
+and see their own history. Admin screens then appear according to the owner's settings:
+
+- **Events:** read, create, update and delete controls appear independently.
+- **Users:** admins can create and update users, in addition to read and delete access.
+- **User activity:** admins can view registrations, update their status and delete them.
+
+The backend enforces every permission independently, even when a control is hidden in the interface.
+
+## API integration
+
+The API client in `src/lib/api.js` uses `VITE_API_URL` and groups every call in `src/lib/endpoints.js` (users, events,
+registrations and health). Authenticated requests send the access token from local storage as a Bearer token and
+include credentials for the cookies used by refresh and logout.
+
+When a request returns 401, the client refreshes the access token once and retries. Requests that fail at the same
+time share that single refresh. Failed requests become a consistent error with the status and field messages, which the
+pages show as toasts or inline alerts.
 
 ## Branding
 
-The Eventra mark is a bold white **E** on a red gradient rounded square with
-ticket notches on both sides; the dot beside the middle bar represents a
-reserved spot. Brand colours match the `brand-*` Tailwind scale in
-`src/index.css` and the wordmark uses the Sora display font.
+The Eventra mark is a bold white **E** on a red gradient rounded square with ticket notches on both sides; the dot
+beside the middle bar represents a reserved spot. Brand colors match the `brand-*` scale in `src/index.css`, and the
+wordmark uses the Sora display font.
 
-| Asset | Path | Used for |
-| --- | --- | --- |
-| Logo (SVG) | `public/eventra-logo.svg` | `<Logo />` component (navbar, login, register) |
-| Horizontal logo | `public/eventra-logo-horizontal.svg` | docs, social, README |
-| Favicons | `public/favicon.svg`, `favicon.ico`, `favicon-16/32/48.png` | browser tabs |
-| Apple touch icon | `public/apple-touch-icon.png` | iOS home screen |
-| PWA icons | `public/icon-192.png`, `icon-512.png`, `icon-maskable-512.png` | web app manifest |
-| Manifest | `public/site.webmanifest` | install name, theme colour |
-
-Use the reusable component anywhere a logo is needed:
+| Asset           | Path                                                        | Used for                           |
+| --------------- | ----------------------------------------------------------- | ---------------------------------- |
+| Logo            | `public/eventra-logo.svg`                                   | `<Logo />` (navbar, login, register) |
+| Horizontal logo | `public/eventra-logo-horizontal.svg`                        | Docs and social images             |
+| Favicons        | `public/favicon.svg`, `favicon.ico`, `favicon-16/32/48.png` | Browser tabs                       |
+| Apple icon      | `public/apple-touch-icon.png`                               | iOS home screen                    |
+| PWA icons       | `public/icon-192.png`, `icon-512.png`, `icon-maskable-512.png` | Web app manifest                |
+| Manifest        | `public/site.webmanifest`                                   | Install name and theme color       |
 
 ```jsx
 import { Logo } from "../components/shared";
@@ -43,100 +144,19 @@ import { Logo } from "../components/shared";
 <Logo className="h-8 w-8" />
 ```
 
-## Stack
-
-- React 18
-- Vite
-- React Router
-- Tailwind CSS v4
-- Axios
-
-## Setup
-
-From the repository root:
-
-```bash
-npm install --prefix frontend
-```
-
-Create `frontend/.env` when the backend is not running at the default URL:
-
-```env
-VITE_API_URL=http://localhost:8000/api/v1
-```
-
-The backend must also allow the frontend origin with
-`FRONT_END_ORIGIN=http://localhost:5173`.
-
-## Development and production commands
-
-```bash
-# Start the Vite development server
-npm run dev
-
-# Create a production build
-npm run build
-
-# Preview the production build locally
-npm run preview
-```
-
-The development server runs at <http://localhost:5173> by default.
-
-## Application structure
-
-```text
-src/
-├── components/
-│   ├── layout/              # App layout, navbar, and route guards
-│   └── shared/              # Reusable UI components
-├── context/
-│   ├── AuthContext.jsx      # Authentication and current-user state
-│   └── ToastContext.jsx     # Global notifications
-├── lib/
-│   ├── api.js               # Axios client and API error handling
-│   ├── endpoints.js         # Grouped backend endpoint calls
-│   └── format.js            # Display formatting helpers
-├── pages/
-│   ├── auth/                # Login and registration
-│   ├── user/                # Authenticated user pages
-│   ├── admin/               # Admin dashboard screens and event form
-│   ├── owner/               # Owner dashboard and audit screens
-│   └── ...                  # Common pages such as Home and NotFound
-├── App.jsx                  # Application routes
-├── index.css                # Tailwind import and application theme
-└── main.jsx                 # React entry point
-```
-
-## API integration
-
-The API client uses `VITE_API_URL`, defaulting to
-`http://localhost:8000/api/v1`. Authenticated requests send the access token
-from local storage as a Bearer token and include credentials for refresh and
-logout cookies.
-
-The backend must be running before using login, events, or registrations. See
-the [backend README](../backend/README.md) for database and API setup.
-
-## Roles and registration behavior
-
-Admins use the same participant features as regular users: they can browse
-events, register for events, cancel their own registrations, and review their
-personal registration history.
-
-Owner-only screens are available for administrator assignment, CRUD permission
-configuration, and admin audit activity. Admin screens are rendered according
-to the permissions granted by the owner:
-
-- Events: read, create, update, and delete controls appear independently.
-- Users: admins can create and update user details, in addition to read and
-  delete access.
-- User activity: admins can view registrations, update their status, and
-  delete registrations according to their assigned permissions.
-
-The backend enforces every permission independently, even when a frontend
-control is hidden.
-
 ## Screenshots
 
-Product screenshots are available in [`public/screenshots`](./public/screenshots).
+Product screenshots are in [`screenshots/`](./screenshots).
+
+| Screen                   | File                                |
+| ------------------------ | ----------------------------------- |
+| Sign in                  | `01-login.png`                      |
+| Landing page             | `02-home.png`                       |
+| Discover events          | `03-events.png`                     |
+| Event details            | `04-event-detail.png`               |
+| My registrations         | `05-my-registrations.png`           |
+| Manage events            | `06-manage-events.png`              |
+| Event form               | `07-event-form.png`                 |
+| User activity            | `08-user-activity.png`              |
+| Users                    | `09-users.png`                      |
+| Owner dashboard          | `10-owner-dashboard.png`            |
