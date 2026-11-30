@@ -27,4 +27,8 @@ export const createEventSchema = z.object({
     .min(1, "Capacity must be greater than 0")
 });
 
+export const generateDescriptionSchema = z.object({
+  title: z.string().trim().min(5, "Title must be at least 5 characters").max(120),
+});
+
 export const updateEventSchema = createEventSchema.partial();

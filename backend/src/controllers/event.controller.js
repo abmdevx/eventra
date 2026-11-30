@@ -139,29 +139,15 @@ export const deleteEvent = AsyncHandler(async (req, res) =>{
   ))
 })
 
-export const writeEventMessage = AsyncHandler(async (req, res) => {
-  const { id } = req.params;
-
-  const event = await Event.findById(id);
-  
-  if (!event) {
-
-    throw new ApiError(404, "Event not found.");
-  }
+export const generateDescriptionFromTitle = AsyncHandler(async (req, res) => {
+  const { title } = req.body;
 
   const response = await ai.models.generateContent({
     model: "gemini-2.5-flash",
-    contents: `Write a professional and engaging event description for an event titled "${event.title}". The description must be between 20 and 30 words. Return only the description without quotation marks, headings, bullet points, or any extra text.`,
+    contents: `Write a professional and engaging event description for an event titled "${title}". The description must be between 20 and 30 words. Return only the description without quotation marks, headings, bullet points, or any extra text.`,
   });
-  
-  event.description = response.text;
-  event.save();
 
-  return res
-  .status(200)
-  .json(new ApiResponse(
-      200,
-      event,
-      "Event description with Ai generated successfully!"
-  ))
-})
+  return res.status(200).json(
+    new ApiResponse(200, { description: response.text?.trim() }, "Description generated successfully!")
+  );
+});

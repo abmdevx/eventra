@@ -17,7 +17,7 @@
 
 <br />
 
-<img src="frontend/screenshots/00-cover-2400x1350.png" alt="Eventra preview: events, owner dashboard, event management and mobile layout" width="100%" />
+<img src="frontend/public/screenshots/00-cover-2400x1350.png" alt="Eventra preview: events, owner dashboard, event management and mobile layout" width="100%" />
 
 </div>
 
@@ -57,8 +57,8 @@ The repository contains two applications:
 
 <table>
   <tr>
-    <td width="50%"><img src="frontend/screenshots/01-login.png" alt="Sign in page" /><br /><sub><b>Sign in</b></sub></td>
-    <td width="50%"><img src="frontend/screenshots/02-home.png" alt="Landing page" /><br /><sub><b>Landing page</b></sub></td>
+    <td width="50%"><img src="frontend/public/screenshots/01-login.png" alt="Sign in page" /><br /><sub><b>Sign in</b></sub></td>
+    <td width="50%"><img src="frontend/public/screenshots/02-home.png" alt="Landing page" /><br /><sub><b>Landing page</b></sub></td>
   </tr>
 </table>
 
@@ -69,11 +69,11 @@ and can be cancelled at any time.
 
 <table>
   <tr>
-    <td width="50%"><img src="frontend/screenshots/03-events.png" alt="Discover events" /><br /><sub><b>Discover events</b></sub></td>
-    <td width="50%"><img src="frontend/screenshots/04-event-detail.png" alt="Event details" /><br /><sub><b>Event details</b></sub></td>
+    <td width="50%"><img src="frontend/public/screenshots/03-events.png" alt="Discover events" /><br /><sub><b>Discover events</b></sub></td>
+    <td width="50%"><img src="frontend/public/screenshots/04-event-detail.png" alt="Event details" /><br /><sub><b>Event details</b></sub></td>
   </tr>
   <tr>
-    <td colspan="2"><p align="center"><img src="frontend/screenshots/05-my-registrations.png" alt="My registrations" width="75%" /><br /><sub><b>My registrations</b></sub></p></td>
+    <td colspan="2"><p align="center"><img src="frontend/public/screenshots/05-my-registrations.png" alt="My registrations" width="75%" /><br /><sub><b>My registrations</b></sub></p></td>
   </tr>
 </table>
 
@@ -84,12 +84,12 @@ control appears only when the owner has granted that permission.
 
 <table>
   <tr>
-    <td width="50%"><img src="frontend/screenshots/06-manage-events.png" alt="Manage events" /><br /><sub><b>Manage events</b></sub></td>
-    <td width="50%"><img src="frontend/screenshots/07-event-form.png" alt="New event form with AI description" /><br /><sub><b>Event form with AI description</b></sub></td>
+    <td width="50%"><img src="frontend/public/screenshots/06-manage-events.png" alt="Manage events" /><br /><sub><b>Manage events</b></sub></td>
+    <td width="50%"><img src="frontend/public/screenshots/07-event-form.png" alt="New event form with AI description" /><br /><sub><b>Event form with AI description</b></sub></td>
   </tr>
   <tr>
-    <td width="50%"><img src="frontend/screenshots/08-user-activity.png" alt="User activity" /><br /><sub><b>User activity</b></sub></td>
-    <td width="50%"><img src="frontend/screenshots/09-users.png" alt="Users" /><br /><sub><b>Users</b></sub></td>
+    <td width="50%"><img src="frontend/public/screenshots/08-user-activity.png" alt="User activity" /><br /><sub><b>User activity</b></sub></td>
+    <td width="50%"><img src="frontend/public/screenshots/09-users.png" alt="Users" /><br /><sub><b>Users</b></sub></td>
   </tr>
 </table>
 
@@ -99,7 +99,7 @@ Promote users to admin and choose, for each admin, exactly which actions they ca
 registrations.
 
 <p align="center">
-  <img src="frontend/screenshots/10-owner-dashboard.png" alt="Owner dashboard with per-admin permissions" width="85%" />
+  <img src="frontend/public/screenshots/10-owner-dashboard.png" alt="Owner dashboard with per-admin permissions" width="85%" />
 </p>
 
 ## Features

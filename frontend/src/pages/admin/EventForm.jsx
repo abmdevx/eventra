@@ -1,7 +1,15 @@
 import { useEffect, useState } from "react";
 import { eventsApi } from "../../lib/endpoints";
 import { toDateInput, toTimeInput } from "../../lib/format";
-import { Button, Input, Textarea, Alert, SparklesIcon } from "../../components/shared";
+import {
+  Button,
+  Input,
+  Textarea,
+  Alert,
+  SparklesIcon,
+  LockIcon,
+  EditIcon,
+} from "../../components/shared";
 
 const emptyForm = {
   title: "",
@@ -23,6 +31,8 @@ export default function EventForm({ event, onSaved, onCancel }) {
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
   const [generating, setGenerating] = useState(false);
+  const [titleLocked, setTitleLocked] = useState(false);
+  const [generatedFor, setGeneratedFor] = useState(""); // title the AI text was written for
 
   useEffect(() => {
     if (event) {
@@ -34,9 +44,13 @@ export default function EventForm({ event, onSaved, onCancel }) {
         location: event.location || "",
         capacity: event.capacity ?? 20,
       });
+      setTitleLocked(true); // saved events start with a locked title
     } else {
       setForm(emptyForm);
+      setTitleLocked(false); // new events: type the title, then lock it
     }
+    setGeneratedFor("");
+    setError("");
   }, [event]);
 
   const onChange = (e) => {
@@ -44,16 +58,25 @@ export default function EventForm({ event, onSaved, onCancel }) {
     setForm((f) => ({ ...f, [name]: name === "capacity" ? Number(value) : value }));
   };
 
-  const handleGenerateDescription = async () => {
-    if (!event?._id) {
-      setError("Save the event once before generating an AI description.");
+  const canLock = form.title.trim().length >= 5;
+
+  const handleLockTitle = () => {
+    if (!canLock) {
+      setError("Title must be at least 5 characters.");
       return;
     }
+    setError("");
+    setTitleLocked(true);
+  };
+
+  const handleGenerateDescription = async () => {
     setGenerating(true);
     setError("");
     try {
-      const updated = await eventsApi.generateDescription(event._id);
-      setForm((f) => ({ ...f, description: updated.description }));
+      const title = form.title.trim();
+      const result = await eventsApi.generateDescriptionFromTitle(title);
+      setForm((f) => ({ ...f, description: result.description }));
+      setGeneratedFor(title);
     } catch (err) {
       setError(err.message || "Could not generate description");
     } finally {
@@ -116,7 +139,35 @@ export default function EventForm({ event, onSaved, onCancel }) {
   return (
     <form onSubmit={onSubmit} className="flex flex-col gap-4">
       <Alert tone="error">{error}</Alert>
-      <Input label="Title" name="title" value={form.title} onChange={onChange} required />
+
+      <div className="flex items-end gap-2">
+        <div className="flex-1">
+          <Input
+            label="Title"
+            name="title"
+            value={form.title}
+            onChange={onChange}
+            readOnly={titleLocked}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") {
+                e.preventDefault(); // don't submit the whole form
+                if (!titleLocked) handleLockTitle();
+              }
+            }}
+            className={titleLocked ? "cursor-not-allowed opacity-70" : ""}
+            required
+          />
+        </div>
+        {titleLocked ? (
+          <Button type="button" variant="secondary" onClick={() => setTitleLocked(false)}>
+            <EditIcon width={14} height={14} /> Edit title
+          </Button>
+        ) : (
+          <Button type="button" variant="outline" onClick={handleLockTitle} disabled={!canLock}>
+            <LockIcon width={14} height={14} /> Lock title
+          </Button>
+        )}
+      </div>
 
       <div>
         <div className="mb-1.5 flex items-center justify-between">
@@ -124,8 +175,9 @@ export default function EventForm({ event, onSaved, onCancel }) {
           <button
             type="button"
             onClick={handleGenerateDescription}
-            disabled={generating}
-            className="inline-flex items-center gap-1 text-xs font-medium text-brand-400 hover:text-brand-300 disabled:opacity-50"
+            disabled={!titleLocked || generating}
+            title={titleLocked ? "" : "Lock the title first"}
+            className="inline-flex items-center gap-1 text-xs font-medium text-brand-400 hover:text-brand-300 disabled:cursor-not-allowed disabled:opacity-50"
           >
             <SparklesIcon width={13} height={13} className={generating ? "animate-pulse" : ""} />
             {generating ? "Generating…" : "Generate with AI"}
@@ -138,6 +190,11 @@ export default function EventForm({ event, onSaved, onCancel }) {
           onChange={onChange}
           required
         />
+        {generatedFor && generatedFor !== form.title.trim() && (
+          <p className="mt-1.5 text-xs text-amber-400">
+            The title changed since this description was generated. Generate again if needed.
+          </p>
+        )}
       </div>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
