@@ -3,7 +3,7 @@
 > Part of the Eventra project. See the [main README](../README.md) for the full preview and project overview.
 
 <p align="center">
-  <img src="screenshots/00-cover-2400x1350.png" alt="Eventra preview" width="100%" />
+  <img src="public/screenshots/00-cover-2400x1350.png" alt="Eventra preview" width="100%" />
 </p>
 
 The web app for Eventra: a responsive single-page application where people discover events and register, and where
