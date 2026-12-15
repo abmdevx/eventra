@@ -61,20 +61,18 @@ Steps:
 5. Call next() to continue database save process
 */
 
-userSchema.pre("save" , async function(next) {
-    if(!this.isModified("password")) return next();
+userSchema.pre("save", async function () {
+    if (!this.isModified("password")) return;
 
     this.password = await bcrypt.hash(this.password, 10);
-    next();
-})
+});
 
 userSchema.methods.generateAccessToken = function(){
     return jwt.sign(
         {
             _id: this._id,
-            username: this.username,
             email: this.email,
-            fullName: this.fullName
+            role: this.role
         },
         process.env.ACCESS_TOKEN_SECRET,
         {
