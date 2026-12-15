@@ -1,95 +1,86 @@
-import { NavLink, useNavigate } from "react-router-dom";
-import { useAuth } from "../../context/AuthContext";
-import { useToast } from "../../context/ToastContext";
-import { Button, LogOutIcon, Logo, ShieldIcon, TicketIcon } from "../shared";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { Link, NavLink, useLocation } from "react-router-dom";
+import { useAuth } from "../../hooks/useAuth";
+import { useLogout } from "../../hooks/useLogout";
+import { Avatar, Button, LogOutIcon, MenuIcon, XIcon } from "../ui";
+import { Logo } from "../shared";
+import { getPrimaryNav, getStaffHome } from "./navigation";
+import { cn } from "../../utils/cn";
 
-const linkClass = ({ isActive }) =>
-  [
-    "rounded-lg px-3 py-2 text-sm font-medium transition-colors",
-    isActive ? "bg-surface-3 text-white" : "text-zinc-400 hover:text-zinc-100 hover:bg-white/5",
-  ].join(" ");
+const desktopLink = ({ isActive }) =>
+  cn(
+    "relative inline-flex h-16 items-center px-3.5 text-sm font-medium transition-colors",
+    isActive
+      ? "text-ink after:absolute after:inset-x-3.5 after:bottom-0 after:h-0.5 after:rounded-full after:bg-accent"
+      : "text-ink-soft hover:text-ink"
+  );
+
+const mobileLink = ({ isActive }) =>
+  cn(
+    "rounded-md px-3 py-2.5 text-sm font-medium transition-colors",
+    isActive ? "bg-primary-soft text-primary-ink" : "text-ink-soft hover:bg-subtle hover:text-ink"
+  );
 
 export default function Navbar() {
-  const { isAuthenticated, isAdmin, isOwner, user, logout, can } = useAuth();
-  const canManageEvents = isAdmin && can("events");
-  const canManageUsers = isAdmin && can("users");
-  const canViewUserActivity = isAdmin && can("registrations");
-  const navigate = useNavigate();
-  const toast = useToast();
+  const auth = useAuth();
+  const { isAuthenticated, user } = auth;
+  const handleLogout = useLogout();
+  const location = useLocation();
   const [menuOpen, setMenuOpen] = useState(false);
 
-  const handleLogout = async () => {
-    await logout();
-    toast.success("Logged out successfully");
-    navigate("/login");
-  };
+  const staffHome = isAuthenticated ? getStaffHome(auth) : null;
+  const links = [
+    ...getPrimaryNav(auth),
+    ...(staffHome ? [{ to: staffHome, label: "Dashboard" }] : []),
+  ];
+
+  // Close the mobile menu whenever the route changes.
+  useEffect(() => {
+    setMenuOpen(false);
+  }, [location.pathname]);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-surface-border/80 bg-black/70 backdrop-blur-md">
-      <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 sm:px-6">
-        <NavLink to="/" className="flex items-center gap-2">
-          <Logo className="h-8 w-8" />
-          <span className="font-display text-lg font-bold tracking-tight text-white">
-            Eventra
-          </span>
-        </NavLink>
+    <header className="sticky top-0 z-40 border-b border-line bg-surface/90 backdrop-blur-md">
+      <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
+        <div className="flex items-center gap-8">
+          <Link to="/" aria-label="Eventra home" className="rounded-md">
+            <Logo className="h-8 w-8" withWordmark />
+          </Link>
+          <nav aria-label="Primary" className="hidden items-center md:flex">
+            {links.map((link) => (
+              <NavLink key={link.to} to={link.to} className={desktopLink}>
+                {link.label}
+              </NavLink>
+            ))}
+          </nav>
+        </div>
 
-        <nav className="hidden items-center gap-1 md:flex">
-          <NavLink to="/events" className={linkClass}>
-            Events
-          </NavLink>
-          {isAuthenticated && (
-            <NavLink to="/my-registrations" className={linkClass}>
-              My Registrations
-            </NavLink>
-          )}
-          {isAdmin && (
-            <>
-              {canManageEvents && <NavLink to="/admin/events" className={linkClass}>
-                Manage Events
-              </NavLink>}
-              {canManageUsers && <NavLink to="/admin/users" className={linkClass}>
-                Users
-              </NavLink>}
-              {canViewUserActivity && <NavLink to="/admin/registrations" className={linkClass}>
-                User activity
-              </NavLink>}
-              {isOwner && (
-                <>
-                  <NavLink to="/owner" end className={linkClass}>Owner dashboard</NavLink>
-                  <NavLink to="/owner/activity" className={linkClass}>Admin activity</NavLink>
-                </>
-              )}
-            </>
-          )}
-        </nav>
-
-        <div className="hidden items-center gap-3 md:flex">
+        <div className="hidden items-center gap-2 md:flex">
           {isAuthenticated ? (
             <>
               <NavLink
                 to="/profile"
-                className="flex items-center gap-2 rounded-lg px-2 py-1.5 text-sm text-zinc-300 hover:bg-white/5"
+                className={({ isActive }) =>
+                  cn(
+                    "flex items-center gap-2.5 rounded-md py-1 pr-3 pl-1 text-sm font-medium transition-colors hover:bg-subtle",
+                    isActive ? "bg-subtle text-ink" : "text-ink-soft"
+                  )
+                }
               >
-                {isAdmin ? (
-                  <ShieldIcon className="h-4 w-4 text-brand-500" width={16} height={16} />
-                ) : (
-                  <TicketIcon className="h-4 w-4 text-brand-500" width={16} height={16} />
-                )}
-                <span className="max-w-32 truncate font-medium">{user?.name}</span>
+                <Avatar name={user?.name} size="sm" />
+                <span className="max-w-32 truncate">{user?.name}</span>
               </NavLink>
               <Button variant="ghost" size="sm" onClick={handleLogout}>
                 <LogOutIcon width={16} height={16} />
-                Logout
+                Log out
               </Button>
             </>
           ) : (
             <>
               <Button as={NavLink} to="/login" variant="ghost" size="sm">
-                Login
+                Log in
               </Button>
-              <Button as={NavLink} to="/register" variant="primary" size="sm">
+              <Button as={NavLink} to="/register" size="sm">
                 Get started
               </Button>
             </>
@@ -97,78 +88,47 @@ export default function Navbar() {
         </div>
 
         <button
-          className="rounded-lg p-2 text-zinc-300 hover:bg-white/5 md:hidden"
-          onClick={() => setMenuOpen((v) => !v)}
-          aria-label="Toggle menu"
+          type="button"
+          className="-mr-2 rounded-md p-2 text-ink-soft transition-colors hover:bg-subtle hover:text-ink md:hidden"
+          onClick={() => setMenuOpen((open) => !open)}
+          aria-label={menuOpen ? "Close menu" : "Open menu"}
+          aria-expanded={menuOpen}
+          aria-controls="mobile-menu"
         >
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-            <path d="M4 7h16M4 12h16M4 17h16" strokeLinecap="round" />
-          </svg>
+          {menuOpen ? <XIcon width={22} height={22} /> : <MenuIcon width={22} height={22} />}
         </button>
       </div>
 
       {menuOpen && (
-        <div className="border-t border-surface-border/80 px-4 py-3 md:hidden">
-          <nav className="flex flex-col gap-1">
-            <NavLink to="/events" className={linkClass} onClick={() => setMenuOpen(false)}>
-              Events
-            </NavLink>
-            {isAuthenticated && (
-              <NavLink
-                to="/my-registrations"
-                className={linkClass}
-                onClick={() => setMenuOpen(false)}
-              >
-                My Registrations
+        <div id="mobile-menu" className="animate-fade-in border-t border-line bg-surface px-4 py-3 md:hidden">
+          <nav aria-label="Mobile" className="flex flex-col gap-1">
+            {links.map((link) => (
+              <NavLink key={link.to} to={link.to} className={mobileLink}>
+                {link.label}
               </NavLink>
-            )}
-            {isAdmin && (
-              <>
-                {canManageEvents && <NavLink to="/admin/events" className={linkClass} onClick={() => setMenuOpen(false)}>
-                  Manage Events
-                </NavLink>}
-                {canManageUsers && <NavLink to="/admin/users" className={linkClass} onClick={() => setMenuOpen(false)}>
-                  Users
-                </NavLink>}
-                {canViewUserActivity && <NavLink
-                  to="/admin/registrations"
-                  className={linkClass}
-                  onClick={() => setMenuOpen(false)}
-                >
-                  User activity
-                </NavLink>}
-                {isOwner && (
-                  <>
-                    <NavLink to="/owner" end className={linkClass} onClick={() => setMenuOpen(false)}>Owner dashboard</NavLink>
-                    <NavLink to="/owner/activity" className={linkClass} onClick={() => setMenuOpen(false)}>Admin activity</NavLink>
-                  </>
-                )}
-              </>
-            )}
+            ))}
             {isAuthenticated ? (
               <>
-                <NavLink to="/profile" className={linkClass} onClick={() => setMenuOpen(false)}>
+                <NavLink to="/profile" className={mobileLink}>
                   Profile
                 </NavLink>
                 <button
-                  onClick={() => {
-                    setMenuOpen(false);
-                    handleLogout();
-                  }}
-                  className="rounded-lg px-3 py-2 text-left text-sm font-medium text-brand-400 hover:bg-white/5"
+                  type="button"
+                  onClick={handleLogout}
+                  className="rounded-md px-3 py-2.5 text-left text-sm font-medium text-danger-ink transition-colors hover:bg-danger-soft"
                 >
-                  Logout
+                  Log out
                 </button>
               </>
             ) : (
-              <>
-                <NavLink to="/login" className={linkClass} onClick={() => setMenuOpen(false)}>
-                  Login
-                </NavLink>
-                <NavLink to="/register" className={linkClass} onClick={() => setMenuOpen(false)}>
-                  Register
-                </NavLink>
-              </>
+              <div className="mt-2 grid grid-cols-2 gap-2">
+                <Button as={NavLink} to="/login" variant="secondary">
+                  Log in
+                </Button>
+                <Button as={NavLink} to="/register">
+                  Get started
+                </Button>
+              </div>
             )}
           </nav>
         </div>

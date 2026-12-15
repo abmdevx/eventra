@@ -1,69 +1,256 @@
 @import "tailwindcss";
 
+/* ==========================================================================
+   Eventra design tokens
+   --------------------------------------------------------------------------
+   Layer 1  Raw palette        --color-navy-*, --color-ocean-*, --color-cyan-*
+   Layer 2  Semantic tokens    --c-*  (the only values components should use)
+   Layer 3  Tailwind mapping   @theme inline  ->  bg-canvas, text-ink, ...
+
+   Components reference semantic names (bg-surface, text-ink, border-line,
+   bg-primary ...) and never raw palette steps or white/black, so a dark theme
+   is a matter of overriding the --c-* block below.
+   ========================================================================== */
+
+/* ---- Layer 1: raw palette (mode independent) ---- */
 @theme {
-  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Sora", ui-sans-serif, system-ui, sans-serif;
+  /* Deep Navy — structure and identity. 900 is the brand value. */
+  --color-navy-50: #ecf0f4;
+  --color-navy-100: #d9dde1;
+  --color-navy-200: #b3bbc4;
+  --color-navy-300: #8896a2;
+  --color-navy-400: #53677a;
+  --color-navy-500: #2d4a66;
+  --color-navy-600: #1d3a56;
+  --color-navy-700: #163550;
+  --color-navy-800: #12304b;
+  --color-navy-900: #102c46;
+  --color-navy-950: #0b2034;
 
-  /* Core dark surfaces */
-  --color-surface-0: #000000;
-  --color-surface-1: #0b0b0d;
-  --color-surface-2: #131316;
-  --color-surface-3: #1c1c20;
-  --color-surface-border: #26262b;
+  /* Ocean Blue — primary interactive colour. 600 is the brand value. */
+  --color-ocean-50: #ecf4f9;
+  --color-ocean-100: #d9eaf4;
+  --color-ocean-200: #b4d4e8;
+  --color-ocean-300: #8abcdc;
+  --color-ocean-400: #569fcc;
+  --color-ocean-500: #2a8ac4;
+  --color-ocean-600: #1479b8;
+  --color-ocean-700: #106397;
+  --color-ocean-800: #0d5079;
+  --color-ocean-900: #0a3c5c;
 
-  /* Red accent scale */
-  --color-brand-50: #fef2f2;
-  --color-brand-100: #fee2e2;
-  --color-brand-200: #fecaca;
-  --color-brand-300: #fca5a5;
-  --color-brand-400: #f87171;
-  --color-brand-500: #ef4444;
-  --color-brand-600: #dc2626;
-  --color-brand-700: #b91c1c;
-  --color-brand-800: #991b1b;
-  --color-brand-900: #7f1d1d;
-  --color-brand-950: #450a0a;
+  /* Electric Cyan — accent only. 500 is the brand value. */
+  --color-cyan-50: #edf9fb;
+  --color-cyan-100: #daf3f8;
+  --color-cyan-200: #b5e7f0;
+  --color-cyan-300: #8cdae8;
+  --color-cyan-400: #59cade;
+  --color-cyan-500: #19b5d1;
+  --color-cyan-600: #1494ab;
+  --color-cyan-700: #10778a;
+  --color-cyan-800: #0c5a68;
+  --color-cyan-900: #0a4552;
 }
 
-html {
+/* ---- Layer 2: semantic tokens (light theme) ---- */
+:root {
+  color-scheme: light;
+
+  /* Surfaces */
+  --c-canvas: #f3f7fa; /* page background */
+  --c-surface: #ffffff; /* cards, inputs, modals */
+  --c-subtle: #f7fafc; /* table headers, inset areas */
+  --c-line: #e1e9ef; /* borders and dividers */
+  --c-line-strong: #cbd7e1; /* input borders, hover borders */
+
+  /* Text. ink-soft is a darker step of ink-muted that passes AA (4.5:1) for
+     small body text; ink-muted/ink-faint are for icons and non-essential UI. */
+  --c-ink: #273849;
+  --c-ink-soft: #5a6d80;
+  --c-ink-muted: #718395;
+  --c-ink-faint: #8998a7;
+
+  /* Structure */
+  --c-navy: #102c46;
+
+  /* Interactive */
+  --c-primary: #1479b8;
+  --c-primary-hover: #106397;
+  --c-primary-ink: #0e6ba3; /* link/label text on light surfaces */
+  --c-primary-soft: #e8f3fa;
+
+  /* Accent */
+  --c-accent: #19b5d1;
+  --c-accent-ink: #0b7487;
+  --c-accent-soft: #e4f7fb;
+
+  /* Status. The base colour is for fills/borders; ink is for text. */
+  --c-success: #16866a;
+  --c-success-ink: #0f6650;
+  --c-success-soft: #e5f4ef;
+  --c-warning: #d99a35;
+  --c-warning-ink: #7a4e08;
+  --c-warning-soft: #fbf1de;
+  --c-danger: #d95f65;
+  --c-danger-strong: #c4464d; /* solid destructive buttons */
+  --c-danger-ink: #a63a40;
+  --c-danger-soft: #fbeaeb;
+
+  /* Elevation — navy-tinted so shadows feel part of the palette */
+  --shadow-color: 16 44 70;
+}
+
+/* Scaffold for a future dark theme: override the --c-* tokens only.
+   Not wired to a toggle yet and not visually tuned. */
+:root[data-theme="dark"] {
   color-scheme: dark;
+  --c-canvas: #0b1a2a;
+  --c-surface: #112a41;
+  --c-subtle: #0f2438;
+  --c-line: #1f3b55;
+  --c-line-strong: #2c4c69;
+  --c-ink: #e6edf3;
+  --c-ink-soft: #a9b9c8;
+  --c-ink-muted: #8ea2b4;
+  --c-ink-faint: #6f8497;
+  --c-primary-ink: #6cb8e8;
+  --c-primary-soft: #12385a;
+  --c-accent-soft: #0f3a4a;
+  --c-accent-ink: #5fd3e8;
+  --c-success-soft: #0f3a30;
+  --c-success-ink: #5fd0b0;
+  --c-warning-soft: #3d2f12;
+  --c-warning-ink: #f0c274;
+  --c-danger-soft: #40191d;
+  --c-danger-ink: #f19aa0;
+  --shadow-color: 0 0 0;
 }
 
-body {
-  font-family: var(--font-sans);
-  background-color: var(--color-surface-0);
-  background-image:
-    radial-gradient(60rem 30rem at 100% -10%, rgba(239, 68, 68, 0.12), transparent 60%),
-    radial-gradient(50rem 25rem at -10% 10%, rgba(127, 29, 29, 0.10), transparent 55%);
-  background-attachment: fixed;
+/* ---- Layer 3: map tokens onto Tailwind utilities ---- */
+@theme inline {
+  --color-canvas: var(--c-canvas);
+  --color-surface: var(--c-surface);
+  --color-subtle: var(--c-subtle);
+  --color-line: var(--c-line);
+  --color-line-strong: var(--c-line-strong);
+
+  --color-ink: var(--c-ink);
+  --color-ink-soft: var(--c-ink-soft);
+  --color-ink-muted: var(--c-ink-muted);
+  --color-ink-faint: var(--c-ink-faint);
+
+  --color-navy: var(--c-navy);
+
+  --color-primary: var(--c-primary);
+  --color-primary-hover: var(--c-primary-hover);
+  --color-primary-ink: var(--c-primary-ink);
+  --color-primary-soft: var(--c-primary-soft);
+
+  --color-accent: var(--c-accent);
+  --color-accent-ink: var(--c-accent-ink);
+  --color-accent-soft: var(--c-accent-soft);
+
+  --color-success: var(--c-success);
+  --color-success-ink: var(--c-success-ink);
+  --color-success-soft: var(--c-success-soft);
+  --color-warning: var(--c-warning);
+  --color-warning-ink: var(--c-warning-ink);
+  --color-warning-soft: var(--c-warning-soft);
+  --color-danger: var(--c-danger);
+  --color-danger-strong: var(--c-danger-strong);
+  --color-danger-ink: var(--c-danger-ink);
+  --color-danger-soft: var(--c-danger-soft);
 }
 
-::selection {
-  background-color: var(--color-brand-600);
-  color: #fff;
+/* ---- Typography, radii, shadows, motion ---- */
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Plus Jakarta Sans", "Inter", ui-sans-serif, system-ui, sans-serif;
+
+  /* Radii: controls 8px, cards 12px, large panels/modals 16px */
+  --radius-sm: 0.375rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+  --radius-xl: 1rem;
+
+  --shadow-xs: 0 1px 2px rgb(var(--shadow-color) / 0.06);
+  --shadow-sm: 0 1px 3px rgb(var(--shadow-color) / 0.08), 0 1px 2px rgb(var(--shadow-color) / 0.05);
+  --shadow-md: 0 6px 16px -4px rgb(var(--shadow-color) / 0.12), 0 2px 6px -2px rgb(var(--shadow-color) / 0.06);
+  --shadow-lg: 0 18px 40px -12px rgb(var(--shadow-color) / 0.22), 0 4px 10px -4px rgb(var(--shadow-color) / 0.08);
+
+  --ease-out-soft: cubic-bezier(0.22, 0.61, 0.36, 1);
+
+  --animate-fade-in: fade-in 0.25s var(--ease-out-soft);
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
 }
 
-/* Slim scrollbar */
-* {
-  scrollbar-width: thin;
-  scrollbar-color: #3a3a40 transparent;
-}
-*::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
-}
-*::-webkit-scrollbar-thumb {
-  background-color: #3a3a40;
-  border-radius: 999px;
-}
-*::-webkit-scrollbar-track {
-  background: transparent;
+/* ---- Base ---- */
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-feature-settings: "cv11", "ss01";
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    letter-spacing: -0.015em;
+  }
+
+  ::selection {
+    background-color: var(--c-accent);
+    color: var(--c-navy);
+  }
+
+  /* One consistent, high-contrast keyboard focus ring (ocean on light, cyan on navy). */
+  :focus-visible {
+    outline: 2px solid var(--c-primary);
+    outline-offset: 2px;
+  }
+  .on-navy :focus-visible {
+    outline-color: var(--c-accent);
+  }
+
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--c-line-strong) transparent;
+  }
+
+  /* Native date/time pickers follow the control's text colour */
+  input[type="date"],
+  input[type="time"] {
+    min-height: 2.5rem;
+  }
 }
 
-@keyframes fade-in {
-  from { opacity: 0; transform: translateY(4px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-.animate-fade-in {
-  animation: fade-in 0.25s ease-out;
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

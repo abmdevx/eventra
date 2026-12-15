@@ -1,8 +1,16 @@
-import { createContext, useCallback, useContext, useRef, useState } from "react";
+import { createContext, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { AlertTriangleIcon, CheckCircleIcon, InfoIcon, XIcon } from "../components/ui/Icons";
+import { cn } from "../utils/cn";
 
-const ToastContext = createContext(null);
+export const ToastContext = createContext(null);
 
 let idCounter = 0;
+
+const TONES = {
+  success: { box: "border-success/30", icon: "text-success", Icon: CheckCircleIcon },
+  error: { box: "border-danger/40", icon: "text-danger-strong", Icon: AlertTriangleIcon },
+  info: { box: "border-line-strong", icon: "text-primary", Icon: InfoIcon },
+};
 
 export function ToastProvider({ children }) {
   const [toasts, setToasts] = useState([]);
@@ -24,41 +32,54 @@ export function ToastProvider({ children }) {
     [dismiss]
   );
 
-  const toast = {
-    success: (msg, opts) => push(msg, { ...opts, type: "success" }),
-    error: (msg, opts) => push(msg, { ...opts, type: "error" }),
-    info: (msg, opts) => push(msg, { ...opts, type: "info" }),
-  };
+  // Clear any pending timers if the provider unmounts.
+  useEffect(() => {
+    const pending = timers.current;
+    return () => Object.values(pending).forEach(clearTimeout);
+  }, []);
+
+  // Stable reference so consumers can safely list `toast` in hook dependencies.
+  const toast = useMemo(
+    () => ({
+      success: (msg, opts) => push(msg, { ...opts, type: "success" }),
+      error: (msg, opts) => push(msg, { ...opts, type: "error" }),
+      info: (msg, opts) => push(msg, { ...opts, type: "info" }),
+    }),
+    [push]
+  );
 
   return (
     <ToastContext.Provider value={toast}>
       {children}
-      <div className="fixed bottom-4 right-4 z-100 flex w-full max-w-sm flex-col gap-2 px-4 sm:px-0">
-        {toasts.map((t) => (
-          <div
-            key={t.id}
-            role="status"
-            onClick={() => dismiss(t.id)}
-            className={[
-              "animate-fade-in cursor-pointer rounded-lg border px-4 py-3 text-sm shadow-lg shadow-black/40 backdrop-blur",
-              t.type === "success" &&
-                "border-emerald-800/60 bg-emerald-950/90 text-emerald-200",
-              t.type === "error" && "border-brand-800/60 bg-brand-950/90 text-brand-200",
-              t.type === "info" && "border-surface-border bg-surface-2/95 text-zinc-200",
-            ]
-              .filter(Boolean)
-              .join(" ")}
-          >
-            {t.message}
-          </div>
-        ))}
+      <div
+        aria-live="polite"
+        className="pointer-events-none fixed inset-x-0 bottom-0 z-[100] flex flex-col items-end gap-2 p-4 sm:inset-x-auto sm:right-0 sm:w-full sm:max-w-sm"
+      >
+        {toasts.map((t) => {
+          const { box, icon, Icon } = TONES[t.type] || TONES.info;
+          return (
+            <div
+              key={t.id}
+              role={t.type === "error" ? "alert" : "status"}
+              className={cn(
+                "pointer-events-auto flex w-full animate-fade-in items-start gap-3 rounded-lg border bg-surface py-3 pr-2 pl-4 text-sm text-ink shadow-lg",
+                box
+              )}
+            >
+              <Icon width={18} height={18} className={cn("mt-0.5 shrink-0", icon)} />
+              <p className="min-w-0 flex-1 leading-6">{t.message}</p>
+              <button
+                type="button"
+                onClick={() => dismiss(t.id)}
+                aria-label="Dismiss notification"
+                className="rounded-md p-1.5 text-ink-muted transition-colors hover:bg-subtle hover:text-ink"
+              >
+                <XIcon width={14} height={14} />
+              </button>
+            </div>
+          );
+        })}
       </div>
     </ToastContext.Provider>
   );
-}
-
-export function useToast() {
-  const ctx = useContext(ToastContext);
-  if (!ctx) throw new Error("useToast must be used within ToastProvider");
-  return ctx;
 }

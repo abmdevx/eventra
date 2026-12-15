@@ -1,8 +1,8 @@
-import { createContext, useContext, useMemo, useState } from "react";
-import { usersApi } from "../lib/endpoints";
-import { setToken, setRefreshToken, ApiRequestError } from "../lib/api";
+import { createContext, useMemo, useState } from "react";
+import { usersApi } from "../api/endpoints";
+import { setToken, setRefreshToken } from "../api/client";
 
-const AuthContext = createContext(null);
+export const AuthContext = createContext(null);
 const USER_KEY = "eventra_user";
 
 function loadStoredUser() {
@@ -41,7 +41,7 @@ export function AuthProvider({ children }) {
     const normalizedEmail = email.trim().toLowerCase();
     await usersApi.create({ name: name.trim(), email: normalizedEmail, password, role: "user" });
     const data = await usersApi.login({ email: normalizedEmail, password });
-    persist(data.loggedInUser, data.accessToken);
+    persist(data.loggedInUser, data.accessToken, data.refreshToken);
     return data.loggedInUser;
   };
 
@@ -70,8 +70,7 @@ export function AuthProvider({ children }) {
   };
 
   // Owners can do everything. Admins can manage an area only if the owner enabled it.
-  const can = (resource) =>
-    user?.role === "owner" || user?.permissions?.[resource] === true;
+  const can = (resource) => user?.role === "owner" || user?.permissions?.[resource] === true;
 
   const value = useMemo(
     () => ({
@@ -88,16 +87,9 @@ export function AuthProvider({ children }) {
       changePassword,
       deleteAccount,
     }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     [user]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
-
-export function useAuth() {
-  const ctx = useContext(AuthContext);
-  if (!ctx) throw new Error("useAuth must be used within AuthProvider");
-  return ctx;
-}
-
-export { ApiRequestError };

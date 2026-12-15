@@ -10,7 +10,7 @@
 ![Vite](https://img.shields.io/badge/Vite-8-646CFF?logo=vite&logoColor=white)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?logo=tailwindcss&logoColor=white)
 ![React Router](https://img.shields.io/badge/React_Router-7-CA4245?logo=reactrouter&logoColor=white)
-![Node](https://img.shields.io/badge/Node.js-20%2B-339933?logo=nodedotjs&logoColor=white)
+![Node](https://img.shields.io/badge/Node.js-20.19%2B-339933?logo=nodedotjs&logoColor=white)
 ![Express](https://img.shields.io/badge/Express-4-000000?logo=express&logoColor=white)
 ![MongoDB](https://img.shields.io/badge/MongoDB-Mongoose-47A248?logo=mongodb&logoColor=white)
 ![Gemini](https://img.shields.io/badge/Google_Gemini-AI-8E75B2?logo=googlegemini&logoColor=white)
@@ -46,7 +46,7 @@ activity feed that records what admins do.
 
 The repository contains two applications:
 
-- **`frontend/`**: a responsive React single-page app with a dark red and black interface.
+- **`frontend/`**: a responsive React single-page app with an Ocean Blue, Electric Cyan and Deep Navy interface.
 - **`backend/`**: an Express and MongoDB REST API with JWT authentication, role-based authorization, Swagger
   documentation and Gemini-powered event descriptions.
 
@@ -87,7 +87,7 @@ every registration. Each area appears only when the owner has enabled it for tha
     <td width="50%"><img src="frontend/public/screenshots/07-event-form.png" alt="New event form with AI description" /><br /><sub><b>Event form with AI description</b></sub></td>
   </tr>
   <tr>
-    <td width="50%"><img src="frontend/public/screenshots/08-user-activity.png" alt="User activity" /><br /><sub><b>User activity</b></sub></td>
+    <td width="50%"><img src="frontend/public/screenshots/08-user-activity.png" alt="Registrations" /><br /><sub><b>Registrations</b></sub></td>
     <td width="50%"><img src="frontend/public/screenshots/09-users.png" alt="Users" /><br /><sub><b>Users</b></sub></td>
   </tr>
 </table>
@@ -113,7 +113,7 @@ gives full access to it.
 - **AI event descriptions:** lock the event title, then generate a description from it with Google Gemini before saving.
 - **Secure sessions:** JWT access and refresh tokens, with one shared refresh when several requests expire together.
 - **Interactive API docs:** OpenAPI 3.0.3 specification served through Swagger UI.
-- **Polished interface:** responsive dark red and black design, toast notifications, loading and empty states and
+- **Polished interface:** responsive Ocean Blue and Deep Navy design, toast notifications, loading and empty states and
   confirmation dialogs.
 
 ## Roles and permissions
@@ -143,7 +143,7 @@ Admins can only edit or delete **regular users**; they can never change or remov
 
 ### Requirements
 
-- Node.js 20 or newer and npm
+- Node.js 20.19 or newer (or 22.12+) and npm
 - A MongoDB database, local or hosted on MongoDB Atlas
 - A Google Gemini API key (only needed for AI descriptions)
 
@@ -244,13 +244,15 @@ eventra/
 │   │   └── validations/     # Zod request schemas
 │   └── README.md            # Backend setup and API reference
 ├── frontend/
-│   ├── public/              # Logo, favicons and web manifest
-│   ├── screenshots/         # Images used in this README
+│   ├── public/              # Logo, favicons, web manifest and the screenshots used in this README
 │   ├── src/
-│   │   ├── components/      # layout/ (navbar, route guards) and shared/ (UI building blocks)
-│   │   ├── context/         # Authentication and toast state
-│   │   ├── lib/             # API client, endpoints and formatters
-│   │   └── pages/           # auth/, user/, admin/ and owner/ pages
+│   │   ├── api/             # Axios client and endpoint definitions
+│   │   ├── components/      # ui/ (design system), shared/, layout/ (shells, route guards)
+│   │   │                    #   and one folder per feature: events/, auth/, registrations/, admin/, owner/
+│   │   ├── context/         # Authentication and toast state (context and provider)
+│   │   ├── hooks/           # useAuth, useToast and the data hooks used by the pages
+│   │   ├── pages/           # Every page, grouped by area: auth/, events/, registrations/, admin/, owner/
+│   │   └── utils/           # Shared helpers
 │   └── README.md            # Frontend setup and architecture
 ├── package.json             # Root scripts (dev, build)
 └── README.md
@@ -260,7 +262,7 @@ eventra/
 
 | Page                      | Route                   | Access | What it does                                               |
 | ------------------------- | ----------------------- | ------ | ---------------------------------------------------------- |
-| Home                      | `/`                     | Public | Landing page with links to browse events or sign up        |
+| Home                      | `/`                     | Public | Landing page; shows live upcoming events when signed in    |
 | Sign in / Create account  | `/login`, `/register`   | Public | Authentication                                             |
 | Events                    | `/events`               | User   | Search and filter events                                   |
 | Event details             | `/events/:id`           | User   | Event information, register or cancel                      |
@@ -268,7 +270,7 @@ eventra/
 | Profile                   | `/profile`              | User   | Update details and change password                         |
 | Manage events             | `/admin/events`         | Admin  | Create, edit and delete events, generate AI descriptions   |
 | Users                     | `/admin/users`          | Admin  | Create, edit and delete users                              |
-| User activity             | `/admin/registrations`  | Admin  | Search registrations, change status, delete                |
+| Registrations             | `/admin/registrations`  | Admin  | Search registrations, change status, delete                |
 | Owner dashboard           | `/owner`                | Owner  | Assign admins and choose their access areas                |
 | Admin activity            | `/owner/activity`       | Owner  | Review admin activity and audit records                    |
 

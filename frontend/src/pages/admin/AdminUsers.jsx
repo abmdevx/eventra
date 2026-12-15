@@ -1,140 +1,131 @@
-import { useEffect, useState } from "react";
-import { usersApi } from "../../lib/endpoints";
-import { useAuth } from "../../context/AuthContext";
-import { useToast } from "../../context/ToastContext";
-import { formatDate } from "../../lib/format";
+import { useMemo, useState } from "react";
 import {
+  Avatar,
   Badge,
   Button,
   Card,
   ConfirmDialog,
-  EmptyState,
-  Input,
-  Modal,
-  Spinner,
   EditIcon,
+  EmptyState,
+  FilterChips,
   PlusIcon,
+  SearchInput,
+  ShieldIcon,
+  Skeleton,
+  TBody,
+  THead,
+  Table,
+  Td,
+  Th,
   TrashIcon,
+  Tr,
   UsersIcon,
-} from "../../components/shared";
+} from "../../components/ui";
+import { RoleBadge, StatCard } from "../../components/shared";
+import { PageHeader } from "../../components/layout";
+import { useDocumentTitle } from "../../hooks/useDocumentTitle";
+import { formatDate } from "../../utils/format";
+import { UserFormModal } from "../../components/admin";
+import { useAdminUsers } from "../../hooks/useAdminUsers";
+
+const ROLE_FILTERS = [
+  { value: "all", label: "All" },
+  { value: "user", label: "Users" },
+  { value: "admin", label: "Admins" },
+  { value: "owner", label: "Owner" },
+];
 
 export default function AdminUsers() {
-  const { user: currentUser, can } = useAuth();
-  const canManage = can("users");
-  // Admins can only manage regular users (and edit themselves); the owner manages everyone.
-  const isManageable = (u) =>
-    currentUser?.role === "owner" ||
-    u.role === "user" ||
-    String(u._id) === String(currentUser?._id);
-  const toast = useToast();
-  const [users, setUsers] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
-  const [deleteTarget, setDeleteTarget] = useState(null);
-  const [deleting, setDeleting] = useState(false);
+  useDocumentTitle("Users");
+  const {
+    users,
+    loading,
+    error,
+    canManage,
+    isCurrentUser,
+    isManageable,
+    createUser,
+    updateUser,
+    removeUser,
+    deleting,
+  } = useAdminUsers();
+
+  const [query, setQuery] = useState("");
+  const [role, setRole] = useState("all");
   const [formOpen, setFormOpen] = useState(false);
   const [editingUser, setEditingUser] = useState(null);
-  const [form, setForm] = useState({ name: "", email: "", password: "" });
-  const [saving, setSaving] = useState(false);
-  const [formError, setFormError] = useState("");
+  const [deleteTarget, setDeleteTarget] = useState(null);
 
-  const load = async () => {
-    if (!canManage) {
-      setLoading(false);
-      return;
-    }
-    setLoading(true);
-    try {
-      const data = await usersApi.getAll();
-      setUsers(data || []);
-    } catch (err) {
-      setError(err.message || "Failed to load users");
-    } finally {
-      setLoading(false);
-    }
-  };
+  const counts = useMemo(
+    () => ({
+      total: users.length,
+      admins: users.filter((u) => u.role === "admin" || u.role === "owner").length,
+      regular: users.filter((u) => u.role === "user").length,
+    }),
+    [users]
+  );
 
-  useEffect(() => {
-    load();
-  }, [canManage]);
+  const visible = useMemo(() => {
+    const needle = query.trim().toLowerCase();
+    return users.filter(
+      (u) =>
+        (role === "all" || u.role === role) &&
+        (!needle || `${u.name} ${u.email}`.toLowerCase().includes(needle))
+    );
+  }, [users, query, role]);
 
   const openCreate = () => {
     setEditingUser(null);
-    setForm({ name: "", email: "", password: "" });
-    setFormError("");
     setFormOpen(true);
   };
-
   const openEdit = (user) => {
     setEditingUser(user);
-    setForm({ name: user.name, email: user.email, password: "" });
-    setFormError("");
     setFormOpen(true);
   };
 
-  const handleSave = async (event) => {
-    event.preventDefault();
-    setSaving(true);
-    setFormError("");
-    try {
-      if (editingUser) {
-        await usersApi.update(editingUser._id, { name: form.name, email: form.email });
-        toast.success("User updated");
-      } else {
-        await usersApi.createManaged(form);
-        toast.success("User created");
-      }
-      setFormOpen(false);
-      load();
-    } catch (err) {
-      setFormError(err.message || "Could not save user");
-    } finally {
-      setSaving(false);
-    }
-  };
+  const handleSubmit = (form) => (editingUser ? updateUser(editingUser, form) : createUser(form));
 
   const handleDelete = async () => {
     if (!deleteTarget) return;
-    setDeleting(true);
-    try {
-      await usersApi.remove(deleteTarget._id);
-      toast.success("User deleted");
-      setDeleteTarget(null);
-      load();
-    } catch (err) {
-      toast.error(err.message || "Could not delete user");
-    } finally {
-      setDeleting(false);
-    }
+    const ok = await removeUser(deleteTarget);
+    if (ok) setDeleteTarget(null);
   };
 
   return (
     <div className="animate-fade-in">
-      <div className="mb-8">
-        <h1 className="font-display text-2xl font-bold text-zinc-100 sm:text-3xl">Users</h1>
-        <div className="flex items-center justify-between gap-4">
-          <p className="mt-1 text-sm text-zinc-500">Everyone registered on Eventra.</p>
-          {canManage && (
-            <Button size="sm" onClick={openCreate}>
-              <PlusIcon width={14} height={14} />
+      <PageHeader
+        eyebrow="Manage"
+        title="Users"
+        description="Everyone registered on Eventra."
+        actions={
+          canManage && (
+            <Button onClick={openCreate}>
+              <PlusIcon width={16} height={16} />
               Create user
             </Button>
-          )}
-        </div>
-      </div>
+          )
+        }
+      />
 
-      {loading && <Spinner full />}
+      {canManage && (
+        <div className="mb-6 grid grid-cols-1 gap-3 sm:grid-cols-3">
+          <StatCard label="Total accounts" value={counts.total} icon={<UsersIcon width={20} height={20} />} loading={loading} />
+          <StatCard label="Regular users" value={counts.regular} icon={<UsersIcon width={20} height={20} />} loading={loading} />
+          <StatCard label="Admins & owner" value={counts.admins} icon={<ShieldIcon width={20} height={20} />} loading={loading} />
+        </div>
+      )}
+
+      {loading && <Skeleton className="h-72" />}
 
       {!loading && error && (
-        <EmptyState icon={<UsersIcon width={22} height={22} />} title="Something went wrong" description={error} />
+        <EmptyState tone="danger" icon={<UsersIcon width={22} height={22} />} title="Something went wrong" description={error} />
       )}
 
       {!loading && !error && !canManage && (
         <EmptyState
           icon={<UsersIcon width={22} height={22} />}
           title="User list access is disabled"
-          description="You can create users, but viewing the user list requires read permission."
-          action={canManage ? <Button onClick={openCreate}>Create user</Button> : null}
+          description="Viewing and managing users requires the Users permission. Ask the owner to enable it."
         />
       )}
 
@@ -144,64 +135,88 @@ export default function AdminUsers() {
 
       {!loading && !error && canManage && users.length > 0 && (
         <Card className="overflow-hidden">
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
-              <thead className="bg-surface-2 text-xs uppercase tracking-wide text-zinc-500">
-                <tr>
-                  <th className="px-5 py-3 font-medium">Name</th>
-                  <th className="px-5 py-3 font-medium">Email</th>
-                  <th className="px-5 py-3 font-medium">Role</th>
-                  <th className="px-5 py-3 font-medium">Joined</th>
-                  <th className="px-5 py-3 font-medium text-right">Actions</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-surface-border">
-                {users.map((u) => (
-                  <tr key={u._id} className="transition-colors hover:bg-white/2">
-                    <td className="px-5 py-3 font-medium text-zinc-200">
-                      {u.name}
-                      {String(u._id) === String(currentUser?._id) && (
-                        <Badge tone="success" className="ml-2">
-                          Your account
-                        </Badge>
-                      )}
-                    </td>
-                    <td className="px-5 py-3 text-zinc-400">{u.email}</td>
-                    <td className="px-5 py-3">
-                      <Badge tone={u.role === "admin" ? "brand" : "neutral"}>{u.role}</Badge>
-                    </td>
-                    <td className="px-5 py-3 text-zinc-500">{formatDate(u.createdAt)}</td>
-                    <td className="px-5 py-3 text-right">
-                      {canManage && !isManageable(u) && (
-                        <span className="text-xs text-zinc-600">Protected</span>
-                      )}
-                      {canManage && isManageable(u) && (
-                        <>
-                          <Button variant="secondary" size="sm" onClick={() => openEdit(u)} className="mr-2">
-                            <EditIcon width={13} height={13} />
-                            Edit
-                          </Button>
-                          {String(u._id) === String(currentUser?._id) ? (
-                            <Button variant="danger" size="sm" disabled title="Admins cannot delete their own account">
-                              <TrashIcon width={13} height={13} />
-                              Delete
-                            </Button>
-                          ) : (
-                            <Button variant="danger" size="sm" onClick={() => setDeleteTarget(u)}>
-                              <TrashIcon width={13} height={13} />
-                              Delete
-                            </Button>
-                          )}
-                        </>
-                      )}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+          <div className="flex flex-col gap-3 border-b border-line p-4 sm:flex-row sm:items-center sm:justify-between">
+            <SearchInput
+              label="Search users"
+              placeholder="Search by name or email…"
+              value={query}
+              onChange={setQuery}
+              className="sm:w-80"
+            />
+            <FilterChips label="Filter by role" items={ROLE_FILTERS} value={role} onChange={setRole} />
           </div>
+
+          {visible.length === 0 ? (
+            <p className="px-4 py-12 text-center text-sm text-ink-soft">No users match your filters.</p>
+          ) : (
+            <Table caption="Users">
+              <THead>
+                <tr>
+                  <Th>User</Th>
+                  <Th>Role</Th>
+                  <Th className="hidden md:table-cell">Joined</Th>
+                  <Th align="right">Actions</Th>
+                </tr>
+              </THead>
+              <TBody>
+                {visible.map((u) => {
+                  const self = isCurrentUser(u);
+                  return (
+                    <Tr key={u._id}>
+                      <Td>
+                        <div className="flex items-center gap-3">
+                          <Avatar name={u.name} size="sm" />
+                          <div className="min-w-0">
+                            <p className="flex items-center gap-2 font-medium text-ink">
+                              <span className="truncate">{u.name}</span>
+                              {self && <Badge tone="success">You</Badge>}
+                            </p>
+                            <p className="truncate text-xs text-ink-soft">{u.email}</p>
+                          </div>
+                        </div>
+                      </Td>
+                      <Td>
+                        <RoleBadge role={u.role} />
+                      </Td>
+                      <Td className="hidden whitespace-nowrap text-ink-soft md:table-cell">{formatDate(u.createdAt)}</Td>
+                      <Td align="right">
+                        {!isManageable(u) ? (
+                          <span className="text-xs text-ink-soft">Protected</span>
+                        ) : (
+                          <div className="flex justify-end gap-1.5">
+                            <Button variant="secondary" size="sm" onClick={() => openEdit(u)} aria-label={`Edit ${u.name}`}>
+                              <EditIcon width={14} height={14} />
+                              <span className="hidden lg:inline">Edit</span>
+                            </Button>
+                            <Button
+                              variant="danger-soft"
+                              size="sm"
+                              disabled={self}
+                              title={self ? "Admins cannot delete their own account" : undefined}
+                              onClick={() => setDeleteTarget(u)}
+                              aria-label={`Delete ${u.name}`}
+                            >
+                              <TrashIcon width={14} height={14} />
+                              <span className="hidden lg:inline">Delete</span>
+                            </Button>
+                          </div>
+                        )}
+                      </Td>
+                    </Tr>
+                  );
+                })}
+              </TBody>
+            </Table>
+          )}
         </Card>
       )}
+
+      <UserFormModal
+        open={formOpen}
+        user={editingUser}
+        onClose={() => setFormOpen(false)}
+        onSubmit={handleSubmit}
+      />
 
       <ConfirmDialog
         open={Boolean(deleteTarget)}
@@ -212,29 +227,6 @@ export default function AdminUsers() {
         message={`Delete ${deleteTarget?.name}'s account? Their registrations will also be removed.`}
         confirmLabel="Delete user"
       />
-
-      <Modal
-        open={formOpen}
-        onClose={() => setFormOpen(false)}
-        title={editingUser ? "Edit user" : "Create user"}
-        footer={
-          <>
-            <Button variant="ghost" onClick={() => setFormOpen(false)}>Cancel</Button>
-            <Button type="submit" form="user-form" loading={saving}>
-              {editingUser ? "Save changes" : "Create user"}
-            </Button>
-          </>
-        }
-      >
-        <form id="user-form" onSubmit={handleSave} className="flex flex-col gap-4">
-          {formError && <p className="text-sm text-brand-400">{formError}</p>}
-          <Input label="Name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} required minLength={3} maxLength={10} />
-          <Input label="Email" type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} required />
-          {!editingUser && (
-            <Input label="Password" type="password" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} required minLength={8} />
-          )}
-        </form>
-      </Modal>
     </div>
   );
 }

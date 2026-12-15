@@ -1,16 +1,22 @@
 import { Outlet } from "react-router-dom";
 import Navbar from "./Navbar";
+import Footer from "./Footer";
 
-export default function AppLayout() {
+/** Public and member shell: top navigation, page content, footer. */
+export default function AppLayout({ children }) {
   return (
     <div className="flex min-h-screen flex-col">
+      <a
+        href="#main"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] focus:rounded-md focus:bg-navy focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-white"
+      >
+        Skip to content
+      </a>
       <Navbar />
-      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6">
-        <Outlet />
+      <main id="main" className="flex-1">
+        {children ?? <Outlet />}
       </main>
-      <footer className="border-t border-surface-border/60 py-6 text-center text-xs text-zinc-600">
-        Eventra — built on top of the Event Registration System API.
-      </footer>
+      <Footer />
     </div>
   );
 }
